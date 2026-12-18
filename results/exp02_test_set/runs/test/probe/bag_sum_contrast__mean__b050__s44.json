@@ -1,0 +1,10 @@
+{
+  "split": "test",
+  "arm": "bag_sum_contrast",
+  "kind": "mean",
+  "budget": 0.5,
+  "seed": 44,
+  "C": 0.1,
+  "selection_ap": 0.5878323871886866,
+  "average_precision": null
+}

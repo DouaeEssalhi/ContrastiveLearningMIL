@@ -1,0 +1,12 @@
+{
+  "split": "s000_fold3",
+  "model": "rule_aware_logistic",
+  "budget": 0.1,
+  "average_precision": 0.6727113140162604,
+  "cell_coefficients": {
+    "simple_high": 0.4339,
+    "simple_low": 0.6856,
+    "other_high": -0.9744,
+    "other_low": 0.6975
+  }
+}

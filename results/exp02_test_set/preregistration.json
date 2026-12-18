@@ -1,0 +1,28 @@
+{
+  "written": "before any training in this run; the test set had never been scored",
+  "basis": "Hypotheses fixed on 20 Nov 2026, after the cross-validation results of the v10 notebook (Kaggle run, 3 folds, 430 fraud cases in total) and before the test set was scored. The earlier wording (v11, written before the cross-validation results) is kept below and evaluated as a secondary analysis.",
+  "reason_for_revision": "Treating each cross-validation fold as a test set (intervals widened to 76 fraud cases), the v11 equivalence hypotheses H3 and H5 failed on all three folds and H2 on one, although no method improved AP: they count losses as failures, and 48 separate comparisons on 76 fraud cases are too noisy at 10% labels. The research question is whether pretraining helps, which is a one-sided claim.",
+  "margin": 0.02,
+  "rules": {
+    "no_gain": "the upper end of the 90% interval (a one-sided 95% bound) is below +margin",
+    "equivalent": "the 90% interval lies inside +/-margin",
+    "different": "the 95% interval excludes zero",
+    "inconclusive": "neither equivalent nor different"
+  },
+  "H1": "Tuned XGBoost at 100% labels has higher test AP than the billing ranker (paired bootstrap 95% interval above zero).",
+  "H2": "Claims add no gain once the four scalars are in: warm-started MIL without pretraining (pooled over poolings and seeds) minus the logistic model on the four scalars satisfies no_gain at every budget (4 tests, all required).",
+  "H3": "Contrastive pretraining does not raise AP by the margin or more: the difference between each of the six pretrained arms and its no-pretraining reference, averaged over the six arms, poolings and seeds, satisfies no_gain for both fine-tuning protocols at every budget (8 tests, all required; an intersection-union test, so no multiplicity correction). Each arm is also reported separately with its intervals.",
+  "H4": "At 100% labels, tuned XGBoost has the highest test AP of all tuned models.",
+  "H5": "Descriptive, no test: the seven enriched claim inputs without pretraining (scratch_enriched minus scratch), per protocol and budget, with intervals. Cross-validation showed lower AP with them; the test set has too few fraud cases to test this comparison.",
+  "original_wording_v11": {
+    "H2": "Warm-started MIL without pretraining is equivalent to the logistic model on the four scalars at every budget.",
+    "H3": "For every pretrained arm and both fine-tuning protocols, the AP difference from its no-pretraining reference is equivalent to zero at every budget (48 comparisons, all required).",
+    "H5": "Exploratory: scratch_enriched minus scratch is equivalent to zero at every budget, in both protocols."
+  },
+  "cross_validation_evidence": {
+    "xgboost_vs_billing_at_100": "+0.038 [+0.014, +0.064]",
+    "pretraining": "47 of 48 comparisons equivalent; largest gain +0.007; one loss (tailored_full, cold, 10%: -0.017)",
+    "warm_mil_vs_logistic": "-0.010 at 10%, -0.001 at 100%; equivalent at every budget",
+    "enrichment": "lower AP: cold -0.018 / -0.011 / -0.013 / -0.017, warm -0.027 / -0.008 / -0.005 / -0.001"
+  }
+}

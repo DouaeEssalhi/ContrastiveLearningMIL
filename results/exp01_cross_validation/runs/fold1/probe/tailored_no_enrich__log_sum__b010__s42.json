@@ -1,0 +1,10 @@
+{
+  "split": "fold1",
+  "arm": "tailored_no_enrich",
+  "kind": "log_sum",
+  "budget": 0.1,
+  "seed": 42,
+  "C": 0.01,
+  "selection_ap": 0.7398809523809524,
+  "average_precision": 0.6018913202630569
+}

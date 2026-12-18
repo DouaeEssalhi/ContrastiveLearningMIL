@@ -1,0 +1,14 @@
+{
+  "split": "p001_fold3",
+  "arm": "bag_sum_contrast",
+  "pooling": "attention_count",
+  "protocol": "cold",
+  "budget": 0.1,
+  "seed": 44,
+  "average_precision": 0.688376344111508,
+  "selection_ap": 0.6656732156732157,
+  "best_step": 500,
+  "steps": 1500,
+  "capped": false,
+  "seconds": 14.747069358825684
+}

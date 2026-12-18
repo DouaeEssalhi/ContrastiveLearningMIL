@@ -1,0 +1,10 @@
+{
+  "split": "fold1",
+  "arm": "scratch_enriched",
+  "kind": "max",
+  "budget": 0.25,
+  "seed": 43,
+  "C": 0.01,
+  "selection_ap": 0.6611922582150673,
+  "average_precision": 0.5895798827906997
+}

@@ -1,0 +1,81 @@
+{
+  "split": "fold3",
+  "model": "xgboost",
+  "budget": 0.25,
+  "selection_ap": 0.6809448691901392,
+  "average_precision": 0.712451785730849,
+  "chosen": {
+    "depth": 2,
+    "eta": 0.03,
+    "child": 5,
+    "rounds": 80,
+    "selection_ap": 0.6809448691901392,
+    "evaluation_ap": 0.712451785730849
+  },
+  "candidates": [
+    {
+      "depth": 2,
+      "eta": 0.03,
+      "child": 1,
+      "rounds": 81,
+      "selection_ap": 0.6535359571233063,
+      "evaluation_ap": 0.6668253093790855
+    },
+    {
+      "depth": 2,
+      "eta": 0.03,
+      "child": 5,
+      "rounds": 80,
+      "selection_ap": 0.6809448691901392,
+      "evaluation_ap": 0.712451785730849
+    },
+    {
+      "depth": 2,
+      "eta": 0.1,
+      "child": 1,
+      "rounds": 26,
+      "selection_ap": 0.6513367179064692,
+      "evaluation_ap": 0.6653743585355575
+    },
+    {
+      "depth": 2,
+      "eta": 0.1,
+      "child": 5,
+      "rounds": 36,
+      "selection_ap": 0.6793394836004487,
+      "evaluation_ap": 0.7150206409120289
+    },
+    {
+      "depth": 4,
+      "eta": 0.03,
+      "child": 1,
+      "rounds": 92,
+      "selection_ap": 0.6113346798325491,
+      "evaluation_ap": 0.6081522429620512
+    },
+    {
+      "depth": 4,
+      "eta": 0.03,
+      "child": 5,
+      "rounds": 83,
+      "selection_ap": 0.610069720102555,
+      "evaluation_ap": 0.6656950721971012
+    },
+    {
+      "depth": 4,
+      "eta": 0.1,
+      "child": 1,
+      "rounds": 28,
+      "selection_ap": 0.6108319456263871,
+      "evaluation_ap": 0.6098474252893056
+    },
+    {
+      "depth": 4,
+      "eta": 0.1,
+      "child": 5,
+      "rounds": 29,
+      "selection_ap": 0.5831281974533942,
+      "evaluation_ap": 0.6799010088068226
+    }
+  ]
+}

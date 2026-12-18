@@ -1,0 +1,8 @@
+{
+  "split": "fold1",
+  "model": "probe_scalars_only",
+  "budget": 0.5,
+  "C": 0.1,
+  "selection_ap": 0.7359825044632908,
+  "average_precision": 0.6498396242697702
+}

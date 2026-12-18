@@ -1,0 +1,11 @@
+{
+  "pooling": "attention_count",
+  "condition": "scratch",
+  "fold": 3,
+  "budget": 1.0,
+  "seed": 42,
+  "selection_ap": 0.6326086251714819,
+  "best_epoch": 28,
+  "epochs_run": 36,
+  "seconds": 181.75928020477295
+}

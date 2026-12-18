@@ -1,0 +1,6 @@
+{
+  "split": "test",
+  "model": "logistic_scalars",
+  "budget": 1.0,
+  "average_precision": null
+}

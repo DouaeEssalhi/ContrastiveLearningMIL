@@ -1,0 +1,601 @@
+\documentclass[11pt,a4paper]{article}
+% ------------------------------------------------------------------------------------------------
+% No Signal, No Gain: When Contrastive Pretraining Helps Healthcare Fraud Detection
+% LaTeX version of the paper draft of 23 November 2026. Compile with pdfLaTeX + BibTeX
+% (Overleaf: upload this folder and press Recompile).
+% For TMLR: load the TMLR style (\usepackage{tmlr}) in place of the geometry line, and remove the
+% author details, since review is double blind.
+% ------------------------------------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{makecell}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+
+\definecolor{figblue}{HTML}{2F6B9A}
+\definecolor{viewA}{HTML}{3E7CC4}
+\definecolor{viewB}{HTML}{E5824F}
+\definecolor{cellU}{HTML}{DEDCD6}
+\colorlet{cellA}{viewA}
+\colorlet{cellB}{viewB}
+
+\usepackage[colorlinks=true,linkcolor=figblue,citecolor=figblue,urlcolor=figblue]{hyperref}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.15}
+\setcellgapes{1pt}
+\graphicspath{{./}}
+
+\title{No Signal, No Gain: When Contrastive Pretraining Helps Healthcare Fraud Detection}
+\author{Douae Essalhi \quad Asmae Mourhir\\[2pt] {\small Al Akhawayn University, Ifrane, Morocco}}
+\date{Draft, 23 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Public benchmarks for healthcare provider fraud are widely used, but the origin of their labels is rarely examined. We study a popular Kaggle dataset of 5,410 Medicare providers and 558,211 claims, and ask when contrastive pretraining helps multiple instance learning (MIL) classify providers with few labels. In nested cross-validation, an untrained ranker that sorts providers by total reimbursement reaches an average precision (AP) of 0.686, against a fraud prevalence of 0.094. With the same number of optimisation steps at every label budget, MIL models do no better than a logistic regression on four provider totals, which itself matches the ranker. Six contrastive pretraining methods were equivalent to no pretraining within $\pm$0.02 AP in 47 of 48 cross-validated comparisons, the exception being a loss, and gave no gain of 0.02 AP or more on a held-out test set scored once against hypotheses fixed in advance. Only gradient-boosted trees on provider summaries, trained with all labels, beat the ranker. A positive control shows that the same models find claim-level signal when it exists: a rare pattern planted in flagged providers' claims, with the four totals unchanged, is detected at a median of one planted claim per flagged provider (+0.086 AP with all labels), and the gain reaches 0.28 AP at higher rates. When honest providers also carry the pattern, the gain falls in step with what the pattern says about the label and vanishes when it says nothing beyond size. Pretraining helps in only one setting, with 10\% of the labels and a randomly initialised classifier, by 0.022 AP on average over three methods, about as much as starting the classifier from the logistic solution, and a noisier pattern does not change this. When the pattern is hidden in how two claim fields combine, so that no provider summary can see it, MIL with all labels finds it (+0.24 AP), but with 10\% of the labels it leaves 0.12 to 0.19 AP to a reference model told where to look, and pretraining closes at most 11\% of that gap; its largest average gain, 0.016 AP, rests on one of three training seeds. An audit finds that fraud prevalence rises from 0\% to 60\% across deciles of total billing and that the claims share the structure of a synthetic CMS file whose provider identifiers were altered. We also show that label-budget studies with a fixed number of epochs confound the label budget with the number of optimisation steps. Results on this benchmark therefore measure billing volume to a large degree, and future work should report a volume baseline alongside any model.
+\end{abstract}
+
+\noindent\textbf{Keywords:} contrastive pretraining; multiple instance learning; healthcare fraud; Medicare;
+positive control; benchmark audit; label efficiency.
+
+\section{Introduction}\label{sec:1}
+
+Machine learning is often proposed as a way to rank healthcare providers for fraud audits. Research in this area relies on a small number of public datasets, because real claims and real investigation outcomes are protected. One of the most used is a Kaggle dataset that links inpatient claims, outpatient claims and beneficiary records to a provider-level label called PotentialFraud \cite{kaggle_fraud}. It has been used in tutorials, theses and peer-reviewed benchmarks of gradient boosting, graph neural networks and tabular foundation models \cite{argade2026tabpfn,sneha2022,manik2021}.
+
+The dataset has a natural multiple instance structure. A provider is a bag of claims and only the bag carries a label, which is the setting multiple instance learning (MIL) was designed for \cite{dietterich1997,ilse2018attention}. Labels are also expensive in practice, since each one requires an investigation. This motivated our original research question: does contrastive pretraining on unlabelled claims help MIL models identify fraudulent providers, and at which label budgets?
+
+Answering that question required a reference point, and the simplest one changed the course of the study. Sorting providers by total reimbursement, with no model and no labels, ranked them as well as every model we trained except gradient-boosted trees given all the labels. We therefore extended the study into an audit of the benchmark itself. A second reference point, a logistic regression on four provider totals fitted to convergence, then showed that our first neural results at small label budgets reflected too few optimisation steps rather than too few labels. We repeated every neural experiment with a corrected schedule, added four pretraining methods, and finally scored a held-out test set once.
+
+A null result alone cannot tell whether the claims hold no signal or the models cannot find it. We therefore ended with a positive control: we planted a rare claim pattern in the claims of flagged providers at three rates, leaving the four provider totals unchanged, and repeated the pretraining study on the planted data. A second, noisy control gave the same pattern to a share of honest providers, so that it marks fraud imperfectly or, when every provider has it, not at all. A third control hid the pattern in a combination of two claim fields, so that no provider summary could see it and only claim-level models could use it. The controls turned our question into a sharper one, under which conditions contrastive pretraining helps, and they answer it for this setting: only when the claims carry signal that the provider totals do not, labels are scarce and the classifier starts from random weights, and even then by no more than a warm start. When the signal is hidden in how claim fields combine, it does not reliably help at all.
+
+The paper makes six contributions:
+
+\begin{enumerate}
+  \item A label-budget study under nested cross-validation and a held-out test set, in which every trained model receives the same number of optimisation steps at every budget and the same tuning budget, and every result is reported against untrained single-feature rankers and a logistic model on four provider totals.
+  \item A controlled evaluation of six contrastive pretraining methods for MIL, four of them built to keep provider size in their views, under cold-start and warm-start fine-tuning and frozen linear probes, with equivalence tests and test-set hypotheses fixed before scoring.
+  \item Three positive controls in which a claim pattern is planted at known rates: in flagged providers only, also in a share of honest providers, and hidden in a combination of two claim fields that no provider summary can see. The same MIL models detect claim-level signal at a median of one planted claim per flagged provider, their gain falls as the pattern becomes less specific and vanishes when it carries no information, and contrastive pretraining helps only when such signal is present, labels are scarce and fine-tuning starts from random weights. When the signal is hidden, MIL with 10\% of the labels leaves 0.12 to 0.19 AP to a reference told where to look, and pretraining closes at most a ninth of that gap.
+  \item A descriptive audit showing that the labels rise steeply with billing volume, that claim content adds no detectable signal, and that the claims share the structure of a synthetic CMS file whose provider identifiers were altered \cite{cms_desynpuf}.
+  \item A methodological finding for label-budget studies: a schedule with a fixed number of epochs gives small budgets fewer optimisation steps, and a converged linear control on the same inputs exposes the problem.
+  \item Evidence-based reporting guidance: results on this benchmark should be compared against a billing-volume baseline.
+\end{enumerate}
+
+\section{Related work}\label{sec:2}
+
+\subsection{Provider fraud detection}\label{sec:2.1}
+
+Much of the published work on Medicare provider fraud uses CMS utilisation data aggregated by provider, with labels obtained by matching providers to the List of Excluded Individuals and Entities (LEIE) maintained by the Office of Inspector General \cite{bauder2018effects,oig_leie}. Those labels are extremely sparse: one study reports 1,409 fraudulent provider-years among 3.69 million, about 0.04\% \cite{bauder2018effects}. The Kaggle dataset studied here is far less imbalanced (9.4\%), contains claim-level records and has become a common teaching and benchmarking resource. Descriptions of its labels in the literature disagree. A university report calls the data synthetic \cite{sneha2022}, a widely read tutorial gives no source \cite{manik2021}, and a 2026 benchmark states that the labels derive from prior investigation outcomes without citing evidence \cite{argade2026tabpfn}.
+
+Most studies that report results on the dataset aggregate the claims by provider and compare tabular models on a single split. Yoo et al.\ built a graph of providers, beneficiaries and physicians and found that a classifier on graph centrality features beat graph neural networks, with recall 24 percentage points higher than the best of them \cite{yoo2023graph}. Argade and Gandeeban reported ROC-AUC of 0.950 to 0.960 and PR-AUC of 0.730 to 0.760 for logistic regression, gradient boosting, TabPFN and GraphSAGE on one 80/20 split \cite{argade2026tabpfn}. A benchmark of nine architectures, including tree ensembles, a tabular transformer and convolutional--recurrent models, found AP of 0.623 to 0.713 over five random splits and no reliable difference between tree and neural models, and noted that the origin of the labels is undocumented \cite{ullah2026sequence}. Concurrently with this work, Showrob and Ozaydin found that ranking providers by total reimbursement, with no training, matches four trained models (ROC-AUC 0.938, PR-AUC 0.688), and that splitting claims rather than providers lets tree models reach near-perfect scores by recognising providers seen in training \cite{showrob2026volume}. Their volume baseline was obtained independently of ours and agrees with it (Section~\ref{sec:5.1}); none of these studies asks what the claims add beyond the provider totals, varies the label budget or tests a model with a planted signal.
+
+\subsection{Multiple instance learning}\label{sec:2.2}
+
+MIL learns from labelled bags of unlabelled instances \cite{dietterich1997}. Deep MIL models encode each instance and combine the encodings with a permutation-invariant pooling operator. Mean and max pooling are the classic choices, gated attention pooling learns instance weights \cite{ilse2018attention}, and sum pooling is the operator that makes such networks universal approximators of set functions \cite{zaheer2017deepsets}. On multisets, sum aggregation is injective while mean and max aggregation are not, so of the three only a sum registers how many times an instance occurs \cite{xu2019gin}. The pooling operator determines which bag-level statistics a model can express, a point we use in Section~\ref{sec:5}.
+
+\subsection{Contrastive pretraining}\label{sec:2.3}
+
+Contrastive methods learn representations by pulling together two views of the same example and pushing apart views of different examples, typically with the InfoNCE or NT-Xent objective \cite{oord2018cpc,chen2020simclr}. In MIL, contrastive objectives have been used to pretrain the instance encoder \cite{li2021dsmil} and, in SS-MIL, to learn bag representations without labels by attracting embeddings of patch subsets from the same slide and repelling those of other slides \cite{tavolara2022contrastive}. For tabular data, SCARF builds views by replacing a random subset of features with draws from their marginal distributions \cite{bahri2022scarf}. Pretraining on unlabelled data is expected to help most when labels are scarce. We test that expectation directly by varying the label budget.
+
+\subsection{Shortcuts and benchmark audits}\label{sec:2.4}
+
+Models often succeed by exploiting features that correlate with the label in a dataset but not in the intended task, a pattern described as shortcut learning \cite{geirhos2020shortcut}. Audits of natural language inference data showed that simple artefacts of the annotation process predicted labels without reading the full input \cite{gururangan2018annotation}. Errors in how data are split and evaluated have also inflated reported results across many applied fields \cite{kapoor2023leakage}. On tabular problems, tree ensembles remain strong baselines against deep models \cite{chen2016xgboost,grinsztajn2022tree}, and comparisons between model families depend on how much tuning each receives: with equal search budgets, standard LSTMs matched newer language-model architectures \cite{melis2018state} and most GAN variants reached similar scores \cite{lucic2018gans}. Our audit applies these ideas to provider fraud: we ask what an untrained ranker achieves before crediting any model with detecting fraud.
+
+\section{Data and provenance}\label{sec:3}
+
+\subsection{Dataset}\label{sec:3.1}
+
+The training portion of the Kaggle dataset \cite{kaggle_fraud} contains four files: provider labels, inpatient claims, outpatient claims and beneficiary records. Its test portion has no labels and is not used. Table~\ref{tab:1} summarises the labelled data.
+
+\begin{table}[tbp]
+\centering
+\caption{Labelled portion of the dataset.}\label{tab:1}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Labelled providers & 5,410 \\
+Providers labelled PotentialFraud = Yes & 506 (9.35\%) \\
+Inpatient claims & 40,474 \\
+Outpatient claims & 517,737 \\
+Beneficiaries & 138,556 \\
+Claim start dates & 27 Nov 2008 to 31 Dec 2009 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We split providers once, stratified by label, into a development pool of 4,598 providers (430 fraudulent) and a held-out test set of 812 providers (76 fraudulent). An earlier version of the protocol reserved 811 of the development providers for checkpoint selection. Once nested cross-validation replaced that role with an inner selection split, those providers had no remaining function and were merged into the development pool (Section~\ref{sec:7} discusses the consequences). Cross-validated results come from the development pool. The test set was scored once, after all development analyses were complete (Section~\ref{sec:5.5}), and the descriptive statistics in Section~\ref{sec:5.1} use the development pool only.
+
+\subsection{What the documentation says}\label{sec:3.2}
+
+The dataset page describes the prediction task and lists common forms of provider fraud, among them duplicate claims, billing for services not provided and upcoding. It does not state where the claims come from or how the labels were assigned, and questions about provenance in its discussion forum have no answer from the author (checked 16 November 2026). The data are released under a CC0 licence.
+
+\subsection{Structural match with the CMS synthetic public use file}\label{sec:3.3}
+
+The claims match the layout of the CMS 2008-2010 Data Entrepreneurs' Synthetic Public Use File (DE-SynPUF) \cite{cms_desynpuf}. Each inpatient claim has an admitting diagnosis, a diagnosis-related group code, ten diagnosis codes, six procedure codes and three physician fields, which is the DE-SynPUF claim layout under renamed columns. The claims fall within the DE-SynPUF period, and every one of the 138,556 dates of birth and 1,421 dates of death falls on the first day of a month, which is consistent with date coarsening for disclosure control.
+
+CMS built DE-SynPUF from real beneficiaries by hot-decking, substitution and coarsening, altered all codes that identify providers and physicians, and warns that inferences drawn from it about the Medicare population will be misleading \cite{cms_desynpuf}. DE-SynPUF contains no fraud labels. We cannot confirm that the Kaggle dataset was derived from it, because the author does not say so. If it was, the labels cannot record real investigations of these providers, since the providers' identities were altered before release.
+
+\section{Methods}\label{sec:4}
+
+\subsection{Evaluation protocol}\label{sec:4.1}
+
+The development pool is divided into three stratified outer folds. In each fold, about 3,065 providers form the outer-training pool and about 1,533 (143 or 144 fraudulent) are held out for evaluation. The outer-training pool is split once, stratified by label, into a fitting set (70\%) and an inner selection set (30\%). A label budget of 10\%, 25\%, 50\% or 100\% takes a class-stratified prefix of a fixed random order within each of the two sets, so every smaller budget is a subset of every larger one. At 10\%, a fold has 214 fitting providers (20 fraudulent) and 92 selection providers (9 fraudulent); at 100\%, it has 2,145 and 920. Budgets count both fitting and selection labels. For the test set, the whole development pool is split once in the same way, giving 322 fitting providers (30 fraudulent) and 138 selection providers (13 fraudulent) at 10\%, and 3,218 and 1,380 at 100\%.
+
+All preprocessing (median imputation, log transforms, standardisation and the sharing counts of Section~\ref{sec:4.2}) is fitted on the outer-training pool, using features only. Hyperparameters, training checkpoints and boosting rounds are chosen on the inner selection set alone. Outer folds are scored only after every selection in every fold is complete.
+
+\subsection{Inputs}\label{sec:4.2}
+
+Each claim is described by nine numeric features: an inpatient flag, the reimbursed amount, the deductible paid, the claim duration in days, the number of diagnosis codes, the number of procedure codes, and missing-value indicators for the three continuous variables. Monetary amounts and durations are transformed by $\operatorname{sign}(x)\cdot\log(1+|x|)$.
+
+Three arms add seven claim inputs (Section~\ref{sec:4.5}): the number of other providers that bill for the claim's attending physician and for its beneficiary, both log-transformed, the beneficiary's number of chronic conditions, and the month and weekday of the claim start, each encoded as a sine and cosine pair. The sharing counts use claims of outer-training providers only, so no input depends on the claims of an evaluation provider.
+
+The aggregate models receive 14 provider summaries: claim count, unique patients, inpatient fraction, the sum, mean, standard deviation and maximum of reimbursement, mean deductible, mean and maximum duration, mean diagnosis and procedure counts, claims per patient, and the fraction of claims with a missing deductible. Every neural model also receives four provider scalars, appended after pooling: claim count, unique patients, claims per patient and total reimbursement, each log-transformed and standardised. Patient identity never reaches the claim encoder, so the patient counts must enter this way, and including total reimbursement turns the question of what the claims add into a direct comparison with a logistic regression on the same four scalars (Section~\ref{sec:4.6}).
+
+\subsection{Models}\label{sec:4.3}
+
+All MIL models share one claim encoder, two fully connected layers (9 or 16 inputs, then 64 and 32 units) with ReLU activations, followed by a pooling operator and a linear classifier over the pooled vector and the appended scalars, with dropout before it. We compare three pooling operators over the claim encodings $h_1, \ldots, h_n$:
+
+\begin{itemize}
+  \item max pooling, the elementwise maximum;
+  \item sum pooling, computed as $\log\bigl(1 + \sum_i h_i\bigr)$, where the logarithm keeps the scale comparable across bags of 1 to 4,739 claims;
+  \item gated attention pooling \cite{ilse2018attention}, a learned weighted average.
+\end{itemize}
+
+Mean pooling was evaluated in an earlier round and dropped because max pooling exceeded it in every fold. Sum pooling is the only one of the three that can represent a provider total, and it is the only one that is not invariant to duplicating a bag. The aggregate MLP passes the 14 summaries, log-transformed and standardised, through the same two layers and classifier, with the four scalars appended. XGBoost \cite{chen2016xgboost} uses the raw summaries.
+
+All neural models are implemented in NumPy with batched forward and backward passes. The implementation reproduces the predictions of 684 models saved by our earlier PyTorch code to within 0.0001 AP, and every gradient is checked against finite differences before training starts.
+
+Figure~\ref{fig:1} summarises the models. All three MIL variants share the claim encoder, the appended provider scalars and the classifier, so differences between them come from the pooling step alone.
+
+\begin{figure}[tbp]
+\centering
+\input{figures/fig1_architecture.tex}
+\caption{Model architectures. The claim encoder, the classifier and the appended scalars are identical across the three MIL models.}\label{fig:1}
+\end{figure}
+
+\subsection{Training schedule and matched search}\label{sec:4.4}
+
+Every neural model is trained with Adam, weight decay 0.0001, a class-weighted binary cross-entropy, batches of 16 providers and gradient clipping at 5. Training length is set in optimisation steps rather than epochs: at most 4,000 updates, with AP on the inner selection set checked every 50 updates, no stopping before 500 updates and a patience of 20 checks. The checkpoint with the best selection AP is kept. Section~\ref{sec:5.6} shows why the number of steps must not depend on the label budget.
+
+We compare two starting points. A cold start draws all weights at random and trains the classifier ten times faster than the encoder (learning rates 0.01 and 0.001). A warm start sets the classifier to a logistic regression fitted on the four scalars, with the weights on the pooled claim vector at zero, so the network begins at the logistic solution and moves away from it only when the selection set rewards the move.
+
+Every tuned model receives eight candidates, selected by AP on the inner selection set. For the MIL models and the aggregate MLP, the grid crosses the starting point (cold, warm), the learning rate (0.001, 0.003) and dropout (0.1, 0.3). The XGBoost grid crosses maximum depth (2, 4), learning rate (0.03, 0.1) and minimum child weight (1, 5), with up to 500 rounds and early stopping after 30. Equal search budgets matter, because more tuning alone can change which model family looks best \cite{melis2018state,lucic2018gans}. The search is repeated at every label budget for every model.
+
+Several settings were changed after outer scores from earlier rounds had been seen. The selection set was enlarged from 20\% to 30\% of the pool, early checkpoints became ineligible, the schedule became step-based (Section~\ref{sec:5.6}), every neural model was given the four scalars, and the neural grid was changed to cross starting points, learning rates and dropout after a pilot search on the development folds showed that hidden sizes mattered little. Each change was motivated by training histories, control models or that pilot, but we report them as adaptive. None of them used the test set.
+
+\subsection{Contrastive pretraining}\label{sec:4.5}
+
+For each outer fold and seed, a claim encoder is pretrained on the claims of the outer-training pool; labels and evaluation providers are never used. Table~\ref{tab:2} lists the six methods, which differ in how they build two views of a provider. All use a two-layer projection head and the NT-Xent loss \cite{chen2020simclr} with temperature $\tau = 0.2$ over batches of 64 providers:
+
+\begin{equation}
+\ell_{i} = -\log \frac{\exp(\mathrm{sim}(z_i, z_{j(i)})/\tau)}{\sum_{k \neq i} \exp(\mathrm{sim}(z_i, z_k)/\tau)}
+\label{eq:ntxent}
+\end{equation}
+
+\noindent where $\mathrm{sim}$ is cosine similarity and $j(i)$ is the other view of example $i$. Encoders are trained for 20 epochs with Adam at learning rate 0.001. The projection head is then discarded.
+
+\begin{table}[tbp]
+\centering
+\caption{The six contrastive pretraining methods. Corruption in the tailored methods replaces each value, with probability 0.2, by the same field of a random training-pool claim of the same type (inpatient or outpatient).}\label{tab:2}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.55cm}c>{\raggedright\arraybackslash}p{1.9cm}@{}}
+\toprule
+Method & Two views of a provider & Each view summarised by & Claim inputs & Batches \\
+\midrule
+Claim-level & one random claim, copied twice, each feature zeroed with probability 0.2 & the claim & 9 & random \\
+Bag-level & two random sub-bags of 32 claims, disjoint when the provider has at least 64 & mean & 9 & random \\
+Size-preserving bag & the two halves of a random split of all its claims & $\log(1 + \mathrm{sum})$ & 9 & random \\
+Tailored & as size-preserving; under 4 claims, two corrupted copies of all claims & $\log(1 + \mathrm{sum})$ and mean & 9 & one billing decile each \\
+Tailored, 16 inputs & as tailored & $\log(1 + \mathrm{sum})$ and mean & 16 & one billing decile each \\
+Tailored, 16 inputs, random batches & as tailored & $\log(1 + \mathrm{sum})$ and mean & 16 & random \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The last four methods were designed after the first pretraining results, around properties of this dataset: views that keep provider size, batches in which all providers bill similar amounts so that size alone cannot tell them apart, corruption that keeps a claim plausible for its type, and extra claim inputs. We report them as exploratory. Each pretrained arm is compared with a no-pretraining arm of the same input width.
+
+Each encoder is then used in three ways: fine-tuned from a cold start, fine-tuned from a warm start (Section~\ref{sec:4.4}), and frozen as a linear probe. Fine-tuning uses one fixed configuration (learning rate 0.001, dropout 0.1, hidden sizes 64 and 32). A pretrained arm and its no-pretraining reference use the same seed, so they share the classifier's initial weights and the order of batches and differ only in the encoder. The probe fits a logistic regression, with C chosen from 0.01, 0.1 and 1 by selection AP, on the pooled embedding (the log-sum, mean or maximum over claims) and the four scalars; without pretraining it uses a randomly initialised encoder. For each fold, and again for the test split, we train 18 encoders, 576 fine-tuned models and 288 probes over three pooling operators, four budgets and seeds 42, 43 and 44.
+
+Figure~\ref{fig:2} shows all six methods. Neither the claim-level nor the bag-level views carry the number of claims or the total billed, which the size-preserving and tailored methods were built to keep (Section~\ref{sec:6.2}).
+
+\begin{figure}[tbp]
+\centering
+\input{figures/fig2_pretraining_methods.tex}
+\caption{The six contrastive pretraining methods of Table~\ref{tab:2}. They differ only in how the two views of a provider are built (step 1); the encoder, loss and transfer are shared. Encoders are trained on training-pool claims only. The size-preserving and tailored methods were designed after the first results and are exploratory.}\label{fig:2}
+\end{figure}
+
+\subsection{Baselines and metrics}\label{sec:4.6}
+
+Three untrained rankers order providers by total reimbursement, claim count and unique patients. They use no labels, so their scores do not depend on the budget. Two logistic regressions (C = 1, class-weighted) serve as trained references, one on the four scalars that every neural model receives and one on the 14 summaries. The primary metric is AP, which suits a 9\% prevalence better than ROC-AUC \cite{saito2015precision}. To check whether a model captures anything beyond volume, we also compute AP within the top 50\%, 33\% and 25\% of evaluation providers by total reimbursement.
+
+Comparisons use a paired bootstrap that resamples evaluation providers within each fold and class, applies the same resamples to every model of a fold, and averages the AP difference over folds and runs (1,000 resamples in cross-validation, 2,000 on the test set). These intervals hold the trained models fixed and do not include retraining variability \cite{varma2006bias}. We treat 0.02 AP as the smallest difference that matters. Following the logic of equivalence testing \cite{lakens2017equivalence}, a comparison is called equivalent when its 90\% interval lies inside $\pm$0.02; otherwise it is different when its 95\% interval excludes zero, and inconclusive when neither holds. A one-sided claim of no gain holds when the upper end of the 90\% interval, a one-sided 95\% bound, is below +0.02. A hypothesis that requires several such tests to pass is an intersection-union test and needs no correction for multiplicity \cite{berger1996bioequivalence}.
+
+Predictions for the cross-validation, and later the test hypotheses, were written into each notebook before any training. All models were trained on Kaggle CPU sessions with NumPy, XGBoost and scikit-learn. The test set was scored once: the notebook stored a fingerprint of every trained file when it first read the test labels, and it refuses to score again if anything has been retrained.
+
+\subsection{Positive control}\label{sec:4.7}
+
+The main results are null, and a null result is informative only if the same pipeline would have found a signal that was there. After the test set had been scored, we therefore planted a claim pattern at known rates in the development pool and repeated the cross-validation on the planted data. The pattern is an outpatient claim lasting 20 days with nine diagnosis codes. Few original claims come close to it: 0.16\% of flagged providers' outpatient claims and 0.18\% of other providers' last at least 20 days and carry at least nine diagnosis codes, so before planting the pattern says almost nothing about the label. We planted it only in flagged providers' outpatient claims, setting a claim's duration and number of diagnosis codes to these values with probability 1\%, 5\% or 20\%, and kept the original data as a fourth condition (0\%). A single uniform draw per claim, with a fixed seed, decides the plants, so every claim planted at a lower rate is also planted at the higher ones. Reimbursements, deductibles, inpatient claims and beneficiaries are untouched, so the four provider scalars, and the logistic model fitted on them, are identical at every rate. Of the 14 provider summaries, three change: the mean and maximum claim duration and the mean number of diagnosis codes.
+
+At rates of 1\%, 5\% and 20\%, the plant changed 1,508, 7,420 and 29,929 claims, and 255, 353 and 383 of the 430 flagged providers in the development pool received at least one planted claim, with medians of 1, 5 and 20 per flagged provider. The pattern and the rates were chosen from the claim distributions and from the number of outpatient claims per flagged provider (median 96), without training any model on planted data.
+
+Everything else follows the cross-validation protocol: the same outer folds, fitting and selection sets, step-based schedule, cold and warm starts, three pooling operators and seeds 42 to 44, at label budgets of 10\% and 100\%. We pretrained the claim-level, bag-level and size-preserving bag encoders of Table~\ref{tab:2} on each fold's planted training-pool claims, fine-tuned and probed them as in Section~\ref{sec:4.5}, and refitted XGBoost and both logistic models at every rate. In all, the control trained 108 encoders, 1,728 fine-tuned networks and 864 probes. The bootstrap reuses the resamples of the main cross-validation, so comparisons are paired across models and rates.
+
+Three predictions were written into the notebook before any training on planted data, after the main cross-validation and test results were known. C1: at rates of 5\% and 20\%, with all labels, cold-started MIL without pretraining, pooled over poolings, folds and seeds, beats the logistic model on the four scalars by more than 0.02 AP, with a 95\% interval above zero. C2: with all labels and a cold start, this difference increases with the rate. C3: with all labels, warm-started MIL stays equivalent to the logistic model on the original data and gains more than 0.02 AP at 20\%. The effect of pretraining at each rate, the probes and the summary-based models were declared exploratory, with no direction predicted. Pretraining is called helpful in a setting when the average gain over the three methods has a 95\% interval above zero and an estimate above +0.02 AP, and harmful in the mirror case.
+
+\subsection{Noisy positive control}\label{sec:4.8}
+
+In the positive control only flagged providers carried the pattern, so it marked fraud perfectly. Real warning signs also occur among honest providers. A second control kept the 5\% plant in flagged providers, with the same draw per claim, and gave the same behaviour to a random share $q$ of the unflagged providers: none ($q$ = 0, the first control's 5\% condition), one in ten, one in three or all of them. One uniform draw per unflagged provider decides who is contaminated, so a provider contaminated at a smaller q is contaminated at every larger one.
+
+Among the providers that show the pattern, the flagged share falls from 100\% (353 providers) to 57\% (353 of 614), 29\% (353 of 1,235) and 12\% (353 of 2,887). At $q$ = 1 every provider's outpatient claims carry the pattern at the same rate, so it says nothing about the label beyond provider size: the run contains its own negative control. The four scalars are identical at every level.
+
+The protocol is that of Section~\ref{sec:4.7} with one change: the cap on fine-tuning updates is 8,000 instead of 4,000, because with all labels the cap had stopped about half of the first control's runs at 5\% while they were still improving. Nothing else in training depends on the cap, so the runs that stopped early in the first control should be reproduced exactly at $q$ = 0. Three predictions were written before training. N1: with all labels and a cold start, MIL without pretraining has lower AP at $q$ = 0.1 than at $q$ = 0. N2: at $q$ = 0.1 it still beats the logistic model on the four scalars by more than 0.02 AP, with a 95\% interval above zero. N3: at $q$ = 1, cold-started and warm-started MIL are each equivalent to that logistic model. Pretraining, probes and summary models were again exploratory.
+
+
+\subsection{Hidden-pattern control}\label{sec:4.9}
+
+In both earlier controls the planted claim was unusual field by field, so models on provider summaries could see it (Section~\ref{sec:7.5}). A third control plants a pattern that exists only in how two fields combine: in flagged providers, high bills move from complex outpatient claims to simple visits. A simple visit is a same-day outpatient claim with exactly one diagnosis code. Before planting, simple visits billed at \$1,000 or more make up 1.59\% of flagged providers' outpatient claims and 1.61\% of other providers', so the pattern carries no signal in the original data.
+
+Within each flagged provider, donors (outpatient claims billed at \$1,000 or more that are not simple visits) and recipients (simple visits billed below \$1,000) are paired at random, and a pair swaps its reimbursement amounts with probability $s$, the strength: 0 (the original data), 1/4, 1/2 or 1. One uniform draw per pair decides, so a pair that swaps at a lower strength also swaps at every higher one. Only the reimbursement input of swapped claims changes, and every provider keeps exactly the same set of amounts. The four scalars, the 14 summaries and every model fitted on them are therefore identical at every strength: the summary models are blind to the plant by construction. At strengths 1/4, 1/2 and 1 the plant swapped 2,279, 4,472 and 8,998 pairs in 266, 313 and 348 of the 430 flagged providers, with medians of 1, 3 and 6 swaps per flagged provider, and the share of flagged providers' outpatient claims that match the pattern rose to 3.1\%, 4.6\% and 7.6\%. The run would have stopped if a pair crossed providers, if any claim other than a swapped one changed, or if any provider's amounts changed.
+
+To measure how much room the claim-level models leave, we also fitted a reference that is told where to look: the logistic model on the four scalars plus each provider's counts of outpatient claims by type (simple visit or not) and amount (above or below the threshold), each as $\log(1+\text{count})$. It knows the planted fields, so it is not a competitor; it shows how much of the planted signal a provider-level model could use with the given labels.
+
+The protocol is that of Section~\ref{sec:4.8}, including the cap of 8,000 updates. Predictions were written before any pretrained model was trained on planted data. The threshold and strengths had been chosen with the reference model and with a pilot of MIL without pretraining on one fold and a seed not used in the run, so the two validity conditions are not independent predictions. V1: at strengths 1/2 and 1, with all labels and a cold start, MIL without pretraining beats the logistic model on the four scalars by more than 0.02 AP with a 95\% interval above zero. V2: every summary model scores identically at every strength. P1, the primary question, two-sided: at each strength above zero, the average over the three methods of AP after pretraining minus AP without it, with 10\% of the labels and a cold start. Because the noisy control showed that results move between training seeds by more than the provider-only intervals allow (Section~\ref{sec:5.8}), P1 uses a two-stage bootstrap that resamples the evaluation providers within each fold and class and the three training seeds within each fold. Pretraining is helpful if the estimate exceeds +0.02 AP and the 98.3\% interval (95\% with a Bonferroni adjustment for three strengths) lies above zero, harmful in the mirror case, equivalent if the 90\% interval lies within $\pm$0.02, and inconclusive otherwise. Probes, per-method effects and comparisons with a warm start were secondary.
+
+\section{Results}\label{sec:5}
+
+\subsection{The labels follow billing volume}\label{sec:5.1}
+
+Fraud prevalence rises from under 1\% in the lower half of providers to 60.4\% in the top decile of total reimbursement (Figure~\ref{fig:3}). The top two deciles hold 85.1\% of fraudulent providers and the bottom five hold 1.6\%; the second and third deciles contain none. Ranking providers by total reimbursement gives a mean AP of 0.686 over the three outer folds (0.685 when the whole development pool is ranked at once) and ROC-AUC 0.937 on the development pool. Providers with at least one inpatient claim, whose bills are larger, are flagged at 21.1\%, compared with 1.9\% for providers with outpatient claims only.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_prevalence_by_decile.pdf}
+\caption{Fraud prevalence rises from 0\% to 60\% across deciles of total billing. Development pool, 4,598 providers (430 flagged), deciles of total reimbursement over all claims.}\label{fig:3}
+\end{figure}
+
+The relation is strong but not a simple threshold. A depth-1 decision tree on eight provider summaries reaches cross-validated AP 0.433 and a depth-4 tree 0.645; no tree depth matched the untrained ranking by billing. The labels therefore behave like a noisy, increasing function of volume.
+
+We then looked for claim-level evidence of the fraud types the dataset documentation lists. No claim among 558,211 starts after the beneficiary's date of death, so billing for deceased patients, a standard audit signal, cannot occur in these data. Exact duplicate claims (same beneficiary, dates and amount) are not more common among flagged providers. Within the top quintile of billing (920 providers, 39.8\% flagged), total reimbursement still reaches AP 0.752, while the duplicate fraction (0.390), mean reimbursement (0.428), inpatient fraction (0.417) and claims per patient (0.473) stay close to the prevalence. Only claim count (0.547), itself a volume measure, carries some information.
+
+\subsection{Trained models across label budgets}\label{sec:5.2}
+
+Figure~\ref{fig:4} shows mean AP over the three outer folds, and Table~\ref{tab:3} gives each model's AP minus the ranker's with paired bootstrap intervals. The logistic model on the four scalars and MIL with sum pooling stay within 0.01 AP of the untrained ranker at every budget. Max and attention pooling, the aggregate MLP and XGBoost fall below it at 10\%, by 0.05 to 0.10 AP, and catch up at 25\% or, for XGBoost, at 50\%.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_ap_by_budget.pdf}
+\caption{Only XGBoost trained on all labels clearly beats the untrained billing ranker. Development pool, three outer folds. Tuned models chose among eight candidates at every budget; the logistic model uses C = 1 on the four scalars; the ranker uses no labels.}\label{fig:4}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\caption{AP of each model minus AP of the billing ranker in cross-validation, mean over three folds, with 95\% paired bootstrap intervals. MIL and the aggregate MLP receive the four scalars; tuned models chose among eight candidates at every budget.}\label{tab:3}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & 10\% & 25\% & 50\% & 100\% \\
+\midrule
+Logistic, 4 scalars & \makecell{\textminus{}0.002\\ {\scriptsize [\textminus{}0.012, 0.008]}} & \makecell{0.001\\ {\scriptsize [\textminus{}0.009, 0.011]}} & \makecell{0.010\\ {\scriptsize [0.000, 0.019]}} & \makecell{0.009\\ {\scriptsize [\textminus{}0.003, 0.021]}} \\
+Logistic, 14 summaries & \makecell{\textminus{}0.007\\ {\scriptsize [\textminus{}0.030, 0.018]}} & \makecell{\textminus{}0.008\\ {\scriptsize [\textminus{}0.029, 0.016]}} & \makecell{0.005\\ {\scriptsize [\textminus{}0.014, 0.025]}} & \makecell{0.004\\ {\scriptsize [\textminus{}0.014, 0.023]}} \\
+MIL, sum pooling & \makecell{\textminus{}0.006\\ {\scriptsize [\textminus{}0.019, 0.007]}} & \makecell{0.000\\ {\scriptsize [\textminus{}0.013, 0.014]}} & \makecell{0.003\\ {\scriptsize [\textminus{}0.008, 0.014]}} & \makecell{0.007\\ {\scriptsize [\textminus{}0.004, 0.020]}} \\
+MIL, max pooling & \makecell{\textminus{}0.051\\ {\scriptsize [\textminus{}0.073, \textminus{}0.027]}} & \makecell{0.000\\ {\scriptsize [\textminus{}0.010, 0.011]}} & \makecell{0.005\\ {\scriptsize [\textminus{}0.013, 0.023]}} & \makecell{0.012\\ {\scriptsize [\textminus{}0.006, 0.032]}} \\
+MIL, attention pooling & \makecell{\textminus{}0.100\\ {\scriptsize [\textminus{}0.126, \textminus{}0.068]}} & \makecell{\textminus{}0.006\\ {\scriptsize [\textminus{}0.020, 0.007]}} & \makecell{0.008\\ {\scriptsize [\textminus{}0.003, 0.018]}} & \makecell{0.007\\ {\scriptsize [\textminus{}0.008, 0.021]}} \\
+Aggregate MLP & \makecell{\textminus{}0.089\\ {\scriptsize [\textminus{}0.125, \textminus{}0.047]}} & \makecell{\textminus{}0.001\\ {\scriptsize [\textminus{}0.017, 0.018]}} & \makecell{0.008\\ {\scriptsize [\textminus{}0.009, 0.027]}} & \makecell{0.019\\ {\scriptsize [0.000, 0.039]}} \\
+XGBoost & \makecell{\textminus{}0.078\\ {\scriptsize [\textminus{}0.111, \textminus{}0.039]}} & \makecell{\textminus{}0.034\\ {\scriptsize [\textminus{}0.061, \textminus{}0.003]}} & \makecell{0.002\\ {\scriptsize [\textminus{}0.021, 0.031]}} & \makecell{0.038\\ {\scriptsize [0.014, 0.064]}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+One result clears the ranker: XGBoost trained on all labels, by 0.038 AP, and in each fold (by 0.073, 0.035 and 0.006). It also beats the logistic model on the four scalars by 0.029 (0.004 to 0.055) and each tuned MIL model by 0.026 to 0.031, while its lead over the aggregate MLP (0.019, \textminus{}0.003 to 0.041) and over max pooling with a cold start (0.016, \textminus{}0.007 to 0.041) is not resolved. The advantage holds among the largest billers: within the top 25\%, 33\% and 50\% of evaluation providers by reimbursement, XGBoost reaches AP 0.771, 0.752 and 0.736, against 0.730, 0.710 and 0.696 for the ranker.
+
+Among the MIL models, sum pooling is the most stable, and max pooling with a cold start reaches the highest neural AP at full supervision (0.708), 0.013 above the logistic model; that interval (\textminus{}0.008 to 0.036) includes zero, and the folds disagree (+0.040, \textminus{}0.013 and +0.012). Tuned models pay for selection on few labels. At 10\%, the selection set holds about nine fraudulent providers: the candidate chosen for attention pooling reached 0.586 AP, against 0.660 for the median candidate and 0.686 for the best, and choosing only the regularisation strength of the logistic model on the same set costs it 0.04 AP (0.644 against 0.684 with C fixed at 1). A wider pilot search over 20 configurations of sum and max pooling did not change the picture: at 100\%, the configuration chosen on the selection set reached 0.695 AP, the best one chosen with hindsight 0.709, and none of 120 runs beat XGBoost in its fold.
+
+\subsection{Contrastive pretraining}\label{sec:5.3}
+
+All six methods trained as intended. In each of the 54 pretraining runs the NT-Xent loss fell, from 3.0 to 4.4 in the first epoch to 1.7 to 3.2 in the last, against a chance level of $\ln(127) = 4.84$ for batches of 64 providers.
+
+The pretrained encoders did not improve the fine-tuned models (Figure~\ref{fig:5}). Of 48 comparisons, one per method, starting point and budget, each pooled over three poolings, folds and seeds, 47 are equivalent to no pretraining. The largest gain is +0.007 AP (size-preserving bag pretraining, cold start, 10\%; 0.002 to 0.013). Fourteen of the equivalent comparisons have 95\% intervals that exclude zero: six gains of at most 0.007 AP and eight losses of up to 0.012. The comparison that is not equivalent is a loss: the tailored method on 16 inputs with a cold start at 10\% (\textminus{}0.017, \textminus{}0.026 to \textminus{}0.007).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig5_pretraining_effects.pdf}
+\caption{No pretraining method gains 0.02~AP; the only comparison outside the band is a loss. Cross-validation, development pool. Pretrained minus no-pretraining AP by method, starting point and label budget, each over 27 pairs (three poolings, folds and seeds); bars are 95\% paired bootstrap intervals and the shaded band marks $\pm$0.02 AP.}\label{fig:5}
+\end{figure}
+
+Matching batches on billing made no difference: the tailored method with and without matched batches is equivalent in all eight settings (\textminus{}0.008 to +0.005 AP). With a warm start, every method stays within 0.009 AP of no pretraining at every budget. Frozen encoders lead to the same conclusion. Adding a pretrained encoder's pooled embedding to the four scalars in a linear probe lowered AP by 0.025 to 0.064 compared with the scalars alone, for every method and budget. Pretrained encoders did beat random ones, by up to 0.018 AP at 10\% (size-preserving bag pretraining), so pretraining learned some structure, but none that adds to the four provider totals.
+
+\subsection{What the claims add beyond the provider totals}\label{sec:5.4}
+
+Every neural model receives the four scalars, so its claim encoder can only add to what they carry. Started from the logistic regression on those scalars, MIL kept that solution: pooled over poolings, its AP differs from the logistic model's by \textminus{}0.010 at 10\% (\textminus{}0.017 to \textminus{}0.004) and by \textminus{}0.002 to \textminus{}0.001 at 25\% to 100\%, equivalent at every budget. The median selected checkpoint was the starting point itself at every budget with sum pooling, and at 25\% to 100\% with max pooling. From a cold start, MIL stays below the logistic model at small budgets (by 0.036 to 0.110 AP at 10\%) and reaches it only with most of the labels.
+
+The seven extra claim inputs lowered AP instead of raising it. Without pretraining, the 16-input models scored 0.011 to 0.018 AP below the 9-input models with a cold start, and 0.027 below at 10\% with a warm start; the 95\% interval excludes zero in six of the eight settings. A provider-level check shows why. Adding the provider means of the seven inputs to the logistic model on the four scalars lowered its AP at every budget (from 0.684, 0.688, 0.696 and 0.695 to 0.667, 0.678, 0.689 and 0.686), and each group of inputs lowered it on its own. Counting shared physicians and patients over all claims, instead of training-pool claims only, gave no gain either (0.693 at 100\%), so the strict construction is not the cause, and gradient boosting on the 14 summaries fell from 0.738 to 0.728 AP when the means and maxima of the seven inputs were added.
+
+On this dataset, then, the claims add nothing measurable to four provider totals, whether through a learned encoder, a pretrained one or seven further claim inputs. An earlier draft of this paper attributed the weak low-budget results of these models to inefficient use of few labels; Section~\ref{sec:5.6} shows that they came from too few optimisation steps. Section~\ref{sec:5.7} shows that the same models do find claim-level signal when it is planted.
+
+Five predictions were written into the cross-validation notebook before training. Three held: warm-started MIL was equivalent to the logistic model, no probe added more than 0.01 AP to the scalars alone, and XGBoost at 100\% beat the ranker while no tuned neural model beat XGBoost. Two failed: one pretraining comparison was a loss rather than equivalent, and the extra inputs changed AP by more than 0.02 at 10\% with a warm start.
+
+\subsection{The held-out test set}\label{sec:5.5}
+
+After the cross-validation results were final, we fixed the hypotheses in Table~\ref{tab:5} and scored the 812 test providers (76 fraudulent) once. Every model was retrained on the whole development pool, with the same nested budgets and a new 70/30 split into fitting and selection sets. Table~\ref{tab:4} gives the test AP of the main models.
+
+\begin{table}[tbp]
+\centering
+\caption{Test-set AP (812 providers, 76 fraudulent). The fixed-configuration MIL row is the mean of three seeds; tuned models are single runs.}\label{tab:4}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & 10\% & 25\% & 50\% & 100\% \\
+\midrule
+Billing ranker (untrained) & 0.694 & 0.694 & 0.694 & 0.694 \\
+Logistic, 4 scalars & 0.699 & 0.706 & 0.712 & 0.711 \\
+MIL, sum pooling, warm start & 0.699 & 0.705 & 0.712 & 0.711 \\
+Tuned MIL, sum pooling & 0.675 & 0.688 & 0.695 & 0.692 \\
+Tuned MIL, max pooling & 0.703 & 0.632 & 0.678 & 0.687 \\
+Tuned MIL, attention pooling & 0.630 & 0.685 & 0.709 & 0.714 \\
+Tuned aggregate MLP & 0.703 & 0.718 & 0.715 & 0.723 \\
+Tuned XGBoost & 0.592 & 0.741 & 0.699 & 0.766 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All four tested hypotheses held (Table~\ref{tab:5}).
+
+\begin{table}[tbp]
+\centering
+\caption{Test-set hypotheses, fixed before the test set was scored. Results are AP differences, with 95\% intervals in parentheses.}\label{tab:5}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.5cm}l@{}}
+\toprule
+Hypothesis & Criterion & Result & Outcome \\
+\midrule
+H1. XGBoost at 100\% beats the billing ranker & 95\% interval above zero & +0.072 (0.019 to 0.125) & Supported \\
+H2. MIL started from the logistic model gains nothing over it & upper 90\% bound below +0.02 at every budget & \textminus{}0.005 to 0.000; upper bounds at most +0.012 & Supported \\
+H3. Pretraining, averaged over the six methods, gains nothing & upper 90\% bound below +0.02 for both starts at every budget & \textminus{}0.010 to 0.000; upper bounds at most +0.006 & Supported \\
+H4. XGBoost has the highest AP of the tuned models at 100\% & ordering & 0.766, against 0.723 for the aggregate MLP & Supported \\
+H5. Effect of the seven extra inputs & descriptive only & cold start \textminus{}0.015 to \textminus{}0.003; warm start 0.000 to +0.007 & Not tested \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Taken per method, all 48 pretraining comparisons showed no gain of 0.02 or more: 41 were equivalent to zero, two were inconclusive and five were losses. All five losses come from the tailored method on 16 inputs at 10\% or 25\% of labels, the largest \textminus{}0.036 with a cold start at 10\% (\textminus{}0.017 in cross-validation). The only gain seen in both cross-validation and the test set is size-preserving bag pretraining with a cold start at 10\% (+0.007 and +0.009 AP), and the networks it improves stay well below the logistic model at that budget (about 0.65 against 0.70 AP on the test set). XGBoost's lead at 100\% is resolved against the aggregate MLP (0.043, 0.001 to 0.089) and against MIL with max and sum pooling (0.079 and 0.075), but not against attention pooling (0.052, \textminus{}0.003 to 0.109).
+
+Our first wording of H2, H3 and H5 required equivalence within $\pm$0.02 rather than the absence of a gain, and H3 required all 48 per-method comparisons to pass. Before scoring, we treated each cross-validation fold as a test set of 76 fraudulent providers. Under that wording H3 and H5 failed on all three folds and H2 on one, although no method improved AP, because equivalence counts losses as failures and because single comparisons at 10\% labels vary by about $\pm$0.025 with so few positives. We therefore revised the three hypotheses and kept the original wording as a secondary analysis. On the test set the original wording fails for all three, through losses and inconclusive intervals rather than through any gain.
+
+With 76 positives, single test results are noisy: tuned XGBoost scores 0.741 at 25\% and 0.699 at 50\%, and tuned max pooling 0.632 at 25\%. We read trends across budgets from cross-validation and use the test set as an independent check of its conclusions.
+
+\subsection{Optimisation steps and label budgets}\label{sec:5.6}
+
+Our earlier neural runs, in PyTorch on GPUs, trained for at most 40 epochs of 16 providers. A model therefore received about 540 updates at 10\% of the labels and about 5,400 at 100\%, and at a learning rate of 0.001 its weights could move only a short way from their initial values at small budgets. Table~\ref{tab:6} shows the effect. A logistic model on the four scalars, trained as a network with that recipe, learned a weight of 0.45 on total reimbursement at 10\%, against 3.4 when the same model is fitted to convergence, and its AP was 0.05 to 0.23 lower.
+
+\begin{table}[tbp]
+\centering
+\caption{Cross-validated AP of the same models under the earlier epoch-based recipe and the step-based schedule (three folds, three seeds). All MIL models receive the four scalars, including total reimbursement.}\label{tab:6}
+\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Model & Training & 10\% & 25\% & 50\% & 100\% \\
+\midrule
+Logistic, 4 scalars & 40 epochs & 0.451 & 0.564 & 0.606 & 0.646 \\
+Logistic, 4 scalars & fitted to convergence & 0.684 & 0.688 & 0.696 & 0.695 \\
+MIL, max pooling & 40 epochs & 0.499 & 0.564 & 0.667 & 0.693 \\
+MIL, max pooling & 4,000 updates, cold start & 0.574 & 0.635 & 0.689 & 0.708 \\
+MIL, sum pooling & 40 epochs & 0.637 & 0.646 & 0.672 & 0.683 \\
+MIL, sum pooling & 4,000 updates, cold start & 0.648 & 0.663 & 0.674 & 0.683 \\
+MIL, sum pooling & 4,000 updates, warm start & 0.680 & 0.687 & 0.695 & 0.694 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every low-budget neural result of the earlier recipe, including the first pretraining comparisons, therefore mixed fewer labels with fewer updates. The step-based schedule removes this confound. Selected checkpoints of cold-start models come after a median of 575 to 2,000 updates, and doubling the cap to 8,000 updates changed AP by at most 0.003. A schedule set in epochs gives small label budgets fewer optimisation steps, and a linear model fitted to convergence on the same inputs is a cheap control that exposes the problem.
+
+We ran the whole cross-validation twice, on Kaggle and on a second machine with newer versions of NumPy, pandas and scikit-learn, where XGBoost was replaced by scikit-learn's gradient boosting. Probes with random encoders agreed to 0.00004 AP, so data and initialisation were identical, but trained runs drifted apart through floating-point differences: they differed by 0.005 AP on average, and one run at 10\% by 0.19, because its checkpoint was chosen on nine fraudulent providers. Every averaged effect moved by at most 0.014 AP, and the five preregistered predictions received the same verdicts. We report the Kaggle run.
+
+\subsection{Positive control}\label{sec:5.7}
+
+All three predictions held. With all labels and a cold start, MIL without pretraining beat the logistic model on the four scalars by 0.086 AP at a rate of 1\% (0.065 to 0.107), 0.228 at 5\% (0.196 to 0.262) and 0.280 at 20\% (0.244 to 0.314), against \textminus{}0.005 on the original data (Figure~\ref{fig:6}); its mean AP rose from 0.690 to 0.782, 0.924 and 0.975. Started from the logistic model, MIL stayed equivalent to it on the original data (\textminus{}0.001, 90\% interval \textminus{}0.002 to 0.001) but moved away from it once the claims carried the pattern, gaining 0.056 AP at 1\% and 0.278 at 20\%. The networks that found nothing in the real claims therefore found a pattern carried by a median of one claim per flagged provider, out of a median of 96 outpatient claims.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig6_positive_control.pdf}
+\caption{MIL detects the planted pattern at a 1\% rate; models on provider summaries gain little before 5\%. Positive control, development pool, three outer folds. AP minus that of the logistic model on the four scalars, which the plant leaves unchanged, by planting rate and label budget. MIL without pretraining pools three poolings, folds and seeds (27 pairs); the summary models are tuned or fitted as in Sections~\ref{sec:4.4} and~\ref{sec:4.6}. Bars are 95\% paired bootstrap intervals.}\label{fig:6}
+\end{figure}
+
+The provider summaries needed a stronger signal. With all labels, the logistic model on the 14 summaries gained nothing at 1\%, and XGBoost on the same summaries gained 0.048 AP there, against 0.029 on the original data; both gained clearly only from 5\% on. In comparisons added after the run, with the same bootstrap, MIL beat XGBoost with all labels at 1\% (by 0.038 AP, 0.013 to 0.063) and at 5\% (0.088, 0.062 to 0.113), whereas on the original data XGBoost was ahead (0.034, 0.012 to 0.057); at 20\% the two were equivalent. A pattern defined by a combination of claim fields and carried by a few claims is diluted in provider means and maxima, while a model that encodes each claim can represent it. With 10\% of the labels, no model beat the logistic model on the four scalars at 1\%; MIL and the logistic model on the summaries did from 5\% on, XGBoost only at 20\%.
+
+Pretraining helped in one of the 16 settings in Table~\ref{tab:7}: a cold start with 10\% of the labels at a rate of 5\%, where the average over the three methods was 0.022 AP (0.014 to 0.028). Size-preserving bag pretraining added 0.030 in that setting (0.021 to 0.036), bag-level pretraining 0.022 and claim-level pretraining 0.014. At 20\%, the average at the same budget fell to 0.011, equivalent to no pretraining, although the size-preserving method alone still added 0.020. With all labels or a warm start, every average comparison was equivalent to no pretraining, and none was harmful. Per method, five of the 48 comparisons were not equivalent to no pretraining: the size-preserving gains at 5\% and 20\% and the bag-level gain at 5\%, all with a cold start and 10\% of the labels, a bag-level gain of 0.021 with a warm start and all labels at 1\%, and a claim-level loss of 0.022 with a warm start and 10\% of the labels at 5\%. On the original data, all 12 per-method comparisons were equivalent and matched the corresponding values in Figure~\ref{fig:5}.
+
+\begin{table}[tbp]
+\centering
+\caption{Positive control: AP after pretraining minus AP without it, averaged over the claim-level, bag-level and size-preserving bag methods, mean over three folds with 95\% paired bootstrap intervals (81 pairs per cell: three methods, poolings, folds and seeds). The rate is the probability that an outpatient claim of a flagged provider received the planted pattern.}\label{tab:7}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Rate & Cold start, 10\% & Cold start, 100\% & Warm start, 10\% & Warm start, 100\% \\
+\midrule
+0\% (original data) & \makecell{0.002\\ {\scriptsize [\textminus{}0.002, 0.007]}} & \makecell{\textminus{}0.003\\ {\scriptsize [\textminus{}0.007, 0.000]}} & \makecell{0.000\\ {\scriptsize [\textminus{}0.002, 0.003]}} & \makecell{0.000\\ {\scriptsize [\textminus{}0.001, 0.001]}} \\
+1\% & \makecell{0.002\\ {\scriptsize [\textminus{}0.003, 0.007]}} & \makecell{0.001\\ {\scriptsize [\textminus{}0.002, 0.004]}} & \makecell{0.004\\ {\scriptsize [\textminus{}0.001, 0.009]}} & \makecell{0.007\\ {\scriptsize [0.003, 0.010]}} \\
+5\% & \makecell{0.022\\ {\scriptsize [0.014, 0.028]}} & \makecell{\textminus{}0.001\\ {\scriptsize [\textminus{}0.002, 0.001]}} & \makecell{\textminus{}0.006\\ {\scriptsize [\textminus{}0.010, \textminus{}0.002]}} & \makecell{0.001\\ {\scriptsize [\textminus{}0.001, 0.002]}} \\
+20\% & \makecell{0.011\\ {\scriptsize [0.007, 0.015]}} & \makecell{\textminus{}0.001\\ {\scriptsize [\textminus{}0.002, \textminus{}0.001]}} & \makecell{0.000\\ {\scriptsize [\textminus{}0.003, 0.003]}} & \makecell{\textminus{}0.001\\ {\scriptsize [\textminus{}0.002, 0.000]}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The one clear gain is about as large as what a warm start gives without pretraining. At a rate of 5\% with 10\% of the labels, the cold-started network reached a mean AP of 0.829 without pretraining and 0.858 after size-preserving pretraining, and the warm-started network without pretraining reached 0.848. The warm start alone added 0.019 (0.006 to 0.030), and the pretrained cold start was equivalent to it (0.011, 90\% interval 0.004 to 0.019); at 20\% the two were again equivalent (0.006).
+
+Frozen encoders show that pretraining learned the pattern without labels. With 10\% of the labels, probes on pretrained encoders beat probes on random encoders by at most 0.018 AP on the original data, but by 0.067, 0.046 and 0.016 at 5\%, and by 0.124, 0.088 and 0.031 at 20\%, for size-preserving, bag-level and claim-level pretraining. The fine-tuning gains at 5\% follow the same order.
+
+\subsection{Noisy positive control}\label{sec:5.8}
+
+All three predictions held, and the gain of MIL fell in step with how much the pattern said about the label (Figure~\ref{fig:7}). With all labels and a cold start, MIL without pretraining beat the logistic model on the four scalars by 0.229 AP at $q$ = 0, 0.161 at $q$ = 0.1 (0.132 to 0.189), 0.094 at $q$ = 1/3 and \textminus{}0.009 at $q$ = 1; the drop from $q$ = 0 to $q$ = 0.1 was 0.068 (0.054 to 0.083). At $q$ = 1 both starts were equivalent to the logistic model: \textminus{}0.009 with a cold start (90\% interval \textminus{}0.019 to 0.003) and \textminus{}0.002 with a warm start (\textminus{}0.003 to \textminus{}0.001). The cold-start interval nearly reaches the margin, and most warm-started networks never left their starting point, so the warm half of this test says little on its own.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig7_noisy_control.pdf}
+\caption{The gain of MIL falls as honest providers share the pattern and is gone when all of them do. Noisy positive control, development pool, three outer folds. AP minus that of the logistic model on the four scalars, which the plant leaves unchanged, by the share of unflagged providers that also carry the 5\% pattern. MIL without pretraining pools three poolings, folds and seeds (27 pairs). Bars are 95\% paired bootstrap intervals.}\label{fig:7}
+\end{figure}
+
+The summary models lost the pattern at about the same rate. Measured from $q$ = 1, MIL and XGBoost each kept about 70\% of the pattern's value at $q$ = 0.1, and 43\% and 35\% at $q$ = 1/3. With all labels, MIL's lead over XGBoost shrank from 0.088 AP to 0.050 and 0.020 (\textminus{}0.004 to 0.040) and reversed at $q$ = 1 (\textminus{}0.047, \textminus{}0.067 to \textminus{}0.024), as on the real data, because XGBoost kept its advantage on everything else. With 10\% of the labels, cold-started MIL fell to the level of the logistic model already at $q$ = 1/3 (\textminus{}0.011).
+
+A noisier pattern did not open a role for pretraining (Table~\ref{tab:8}). Averaged over the three methods, the only setting above +0.02 AP was the first control's own, $q$ = 0 with a cold start and 10\% of the labels (0.022). In that setting, $q$ = 0.1, 1/3 and 1 gave 0.006, 0.017 and 0.004, and with all labels every level stayed within 0.003 AP of zero. Size-preserving pretraining alone gave 0.030, 0.012, 0.033 and 0.013 in the same setting: positive at every level, including $q$ = 1, where the pattern carries no information, and not ordered by signal. In a comparison added after the run, a cold start after size-preserving pretraining never did better than a warm start without pretraining (+0.011, \textminus{}0.021, \textminus{}0.006 and \textminus{}0.039 AP with 10\% of the labels).
+
+\begin{table}[tbp]
+\centering
+\caption{Noisy positive control: AP after pretraining minus AP without it, averaged over the claim-level, bag-level and size-preserving bag methods, mean over three folds with 95\% paired bootstrap intervals (81 pairs per cell). $q$ is the share of unflagged providers that also carry the pattern.}\label{tab:8}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$q$ & Cold start, 10\% & Cold start, 100\% & Warm start, 10\% & Warm start, 100\% \\
+\midrule
+0 (first control, 5\%) & \makecell{0.022\\ {\scriptsize [0.014, 0.028]}} & \makecell{\textminus{}0.001\\ {\scriptsize [\textminus{}0.002, 0.001]}} & \makecell{\textminus{}0.006\\ {\scriptsize [\textminus{}0.010, \textminus{}0.002]}} & \makecell{0.000\\ {\scriptsize [\textminus{}0.002, 0.002]}} \\
+0.1 & \makecell{0.006\\ {\scriptsize [0.001, 0.011]}} & \makecell{0.000\\ {\scriptsize [\textminus{}0.003, 0.003]}} & \makecell{0.001\\ {\scriptsize [\textminus{}0.003, 0.005]}} & \makecell{\textminus{}0.001\\ {\scriptsize [\textminus{}0.003, 0.001]}} \\
+1/3 & \makecell{0.017\\ {\scriptsize [0.011, 0.022]}} & \makecell{\textminus{}0.001\\ {\scriptsize [\textminus{}0.003, 0.002]}} & \makecell{0.014\\ {\scriptsize [0.009, 0.019]}} & \makecell{\textminus{}0.003\\ {\scriptsize [\textminus{}0.006, \textminus{}0.000]}} \\
+1 & \makecell{0.004\\ {\scriptsize [\textminus{}0.002, 0.009]}} & \makecell{0.001\\ {\scriptsize [\textminus{}0.003, 0.004]}} & \makecell{\textminus{}0.000\\ {\scriptsize [\textminus{}0.004, 0.003]}} & \makecell{0.000\\ {\scriptsize [0.000, 0.001]}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These small effects should not be read level by level. With 10\% of the labels, the average pretraining effect moved by 0.016 to 0.027 AP between training seeds with a cold start and by up to 0.041 with a warm start, while the bootstrap intervals, which hold the trained models fixed, are about $\pm$0.006 wide. The rise and fall of the cold-start gain across levels lies within that spread.
+
+Frozen encoders still learned the pattern without labels as it spread. With 10\% of the labels, size-preserving encoders beat random ones by 0.068, 0.080, 0.084 and 0.025 AP across the four levels, since contamination makes the pattern more common in the unlabelled claims that pretraining sees. At $q$ = 1 every probe fell below the probe on the scalars alone. Fine-tuning without pretraining learned the same pattern from the labels.
+
+The warm start also gives a direct check on whether the claims add anything to the four totals. With all labels, the warm-started network moved away from its logistic starting point in every run while the pattern carried information ($q$ up to 1/3). At $q$ = 1 its selected model was the starting point in 44\%, 100\% and 86\% of runs with attention, max and sum pooling, and on the real claims (the first control's 0\% condition) in 31\%, 97\% and 86\%: the real claims behave like the level at which the pattern says nothing. Finally, the higher cap changed little. At $q$ = 0 the 318 runs that had stopped early in the first control were reproduced exactly, the 114 that had reached the cap moved by +0.004 AP on average, and the detection gain at 5\% went from 0.228 to 0.229.
+
+\subsection{Hidden-pattern control}\label{sec:5.9}
+
+Both validity conditions held. With all labels and a cold start, MIL without pretraining beat the logistic model on the four scalars by 0.026 AP at strength 1/4 (0.013 to 0.041), 0.104 at 1/2 (0.083 to 0.124) and 0.241 at 1 (0.206 to 0.272), against \textminus{}0.003 on the original data (Figure~\ref{fig:8}); its mean AP rose from 0.693 to 0.721, 0.799 and 0.936. Every summary model, the rankers and the probe on the scalars alone gave identical scores at every strength. MIL therefore overtook XGBoost, which it trailed by 0.032 AP on the original data, and led it by 0.074 (0.050 to 0.098) at 1/2 and 0.212 at 1. Sum pooling found the pattern first: at strength 1/4 it gained 0.062 AP, against 0.014 for max and 0.002 for attention pooling, and at 1/2 it gained 0.163, against 0.038 and 0.109. The pattern is defined by how many simple visits a provider bills high, a count of instances of one kind, which a sum can represent and a maximum cannot \cite{foulds2010review,xu2019gin}.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig8_hidden_control.pdf}
+\caption{MIL finds a pattern hidden in how two claim fields combine, but with few labels it leaves much of it unused. Hidden-pattern control, development pool, three outer folds. AP minus that of the logistic model on the four scalars, by the strength of the plant and the label budget. Every model on provider summaries scores 0 here by construction. MIL without pretraining pools three poolings, folds and seeds (27 pairs), with 95\% paired bootstrap intervals; the reference is the logistic model on the four scalars plus counts of outpatient claims by type and amount, which knows where the pattern is (mean over three folds). Arrows mark the room that cold-started MIL leaves with 10\% of the labels: 0.118, 0.186 and 0.142 AP.}\label{fig:8}
+\end{figure}
+
+With 10\% of the labels the picture changes. Cold-started MIL fell below the logistic model on the four scalars at strengths 1/4 and 1/2 (\textminus{}0.059 and \textminus{}0.024 AP) and gained only at 1 (0.120), while the reference reached AP 0.744, 0.846 and 0.945. The room that MIL left, the reference minus cold-started MIL, was 0.118 AP at 1/4 (0.088 to 0.146), 0.186 at 1/2 (0.156 to 0.213) and 0.142 at 1 (0.119 to 0.161); with all labels it shrank to 0.050, 0.063 and 0.022. This is the setting the study was designed to find: a signal that only claim-level models can use, and too few labels to learn it.
+
+Pretraining did not fill that room (Table~\ref{tab:9}). The primary test found pretraining equivalent to no pretraining at strength 1/4 (0.008 AP, two-stage 90\% interval \textminus{}0.001 to 0.016) and 1/2 (\textminus{}0.001, \textminus{}0.011 to 0.009) and inconclusive at 1 (0.016, \textminus{}0.003 to 0.036). The gain at strength 1 rests on one seed: with training seeds 42, 43 and 44 it was \textminus{}0.009, 0.009 and 0.048 AP. The provider-only interval, which holds the trained models fixed, would have placed it at 0.011 to 0.021. Pretraining closed at most 11\% of the room at any strength. Per method, size-preserving pretraining gave the largest gain at strength 1, 0.029 AP (two-stage 95\% interval 0.006 to 0.052), which does not meet the adjusted criterion, against 0.017 for bag-level and 0.002 for claim-level pretraining. With all labels every average effect stayed within 0.01 AP of zero.
+
+\begin{table}[tbp]
+\centering
+\caption{Hidden-pattern control: AP after pretraining minus AP without it, averaged over the claim-level, bag-level and size-preserving bag methods, mean over three folds with 95\% two-stage bootstrap intervals that resample providers and training seeds (81 pairs per cell). The strength is the probability that a donor--recipient pair in a flagged provider swaps its amounts.}\label{tab:9}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Strength & Cold start, 10\% & Cold start, 100\% & Warm start, 10\% & Warm start, 100\% \\
+\midrule
+0 (original data) & \makecell{0.003\\ {\scriptsize [\textminus{}0.006, 0.012]}} & \makecell{\textminus{}0.005\\ {\scriptsize [\textminus{}0.010, \textminus{}0.000]}} & \makecell{0.000\\ {\scriptsize [\textminus{}0.010, 0.012]}} & \makecell{\textminus{}0.000\\ {\scriptsize [\textminus{}0.003, 0.001]}} \\
+1/4 & \makecell{0.008\\ {\scriptsize [\textminus{}0.003, 0.018]}} & \makecell{0.003\\ {\scriptsize [\textminus{}0.006, 0.014]}} & \makecell{0.008\\ {\scriptsize [\textminus{}0.001, 0.019]}} & \makecell{0.002\\ {\scriptsize [\textminus{}0.000, 0.004]}} \\
+1/2 & \makecell{\textminus{}0.001\\ {\scriptsize [\textminus{}0.013, 0.010]}} & \makecell{\textminus{}0.009\\ {\scriptsize [\textminus{}0.020, 0.003]}} & \makecell{0.002\\ {\scriptsize [\textminus{}0.009, 0.016]}} & \makecell{\textminus{}0.001\\ {\scriptsize [\textminus{}0.012, 0.007]}} \\
+1 & \makecell{0.016\\ {\scriptsize [\textminus{}0.005, 0.040]}} & \makecell{\textminus{}0.001\\ {\scriptsize [\textminus{}0.005, 0.003]}} & \makecell{0.018\\ {\scriptsize [\textminus{}0.012, 0.050]}} & \makecell{0.002\\ {\scriptsize [\textminus{}0.023, 0.021]}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Unlike in the first control, the encoders did not learn the pattern without labels. At strength 1 with 10\% of the labels, probes on claim-level, bag-level and size-preserving encoders reached AP 0.613, 0.644 and 0.658, against 0.646 for probes on random encoders; with all labels, 0.716, 0.760 and 0.754 against 0.770. A simple visit and a high amount are each common, and none of the pretext tasks rewards an encoder for representing their combination.
+
+This control also found a limit of the warm start. Without pretraining, the warm-started network fell behind the cold-started one once the pattern was strong: with all labels, 0.694, 0.748 and 0.915 AP against 0.721, 0.799 and 0.936 at the three strengths, and with 10\% of the labels at strength 1, 0.766 against 0.804. With all labels at strength 1/4, warm-started networks with sum and max pooling kept their logistic starting point in 78\% and 92\% of runs. As a result, a pretrained cold start beat a plain warm start for the first time across the controls: by 0.054 AP averaged over the three methods at strength 1 with 10\% of the labels (two-stage 95\% interval 0.022 to 0.088), and by 0.030 and 0.042 at 1/4 and 1/2 with all labels, although it was worse at 1/4 with 10\% (\textminus{}0.031). The advantage comes from the cold start rather than from pretraining, which added 0.016 AP on average to a cold start.
+
+At strength 0 the data are the original claims, and the run reproduced the first control: the 392 fine-tuning runs that had stopped before 4,000 updates gave identical scores, the 40 that had reached that cap moved by +0.002 AP on average under the higher cap, and every probe, baseline and tuned model matched exactly.
+
+\section{Discussion}\label{sec:6}
+
+\subsection{What the labels encode}\label{sec:6.1}
+
+Three explanations could produce labels that rise this steeply with billing. Fraud may truly concentrate among large providers. Investigators may select high billers for review, so that the label records who was examined rather than who committed fraud. Or the labels may have been generated for the dataset by a process that depends on volume. The first two assume that the labels record real investigations. That is hard to reconcile with Section~\ref{sec:3.3}: if the claims come from DE-SynPUF, the providers' identities were altered before release, and no investigation could have been matched to them. The absence of claim-level fraud signal in Section~\ref{sec:5.1} points the same way. Our evidence is consistent with the third explanation but does not prove it, since the dataset author has not described how the labels were made.
+
+Whichever explanation holds, the practical consequence is the same. A model that ranks providers by billing volume will score well on this benchmark, and a high score does not show that the model recognises fraudulent behaviour in claims.
+
+\subsection{Why claim-level models do not help}\label{sec:6.2}
+
+If the label is assigned at the provider level from volume, individual claims carry little information about it beyond what provider totals give. Our results agree: once four totals are in the model, the claim encoder adds nothing measurable, whether it is trained from scratch, pretrained, or given seven further inputs (Section~\ref{sec:5.4}). Mean, max and attention pooling cannot represent a total; sum pooling can \cite{xu2019gin}, but here the total is already supplied as an input.
+
+The settings where MIL has succeeded differ from this one in kind. In computational pathology, a slide is positive when at least one tile contains tumour, the standard multi-instance assumption, and max-type pooling over tile scores reached ROC-AUC above 0.96 for each of three tissue types in a study of 44,732 slides; the authors estimated that at least 10,000 slides are needed for good performance \cite{campanella2019clinical}. Dual-stream MIL likewise builds the bag representation around a single critical instance \cite{li2021dsmil}. The literature distinguishes this presence-based assumption from threshold-based and count-based ones, in which the label depends on how many instances of a kind a bag contains \cite{foulds2010review}, and notes that the best pooling depends on which assumption holds \cite{carbonneau2018mil}. Our labels behave like a count- or total-based concept with no witness instance, while our training sets contain 306 to 3,065 labelled bags of median size 31. Max and attention pooling search for a witness that the data do not appear to contain. Sum pooling matches the assumption in form, but the totals it could learn are already among the inputs.
+
+The same reasoning explains why contrastive pretraining did not help. Every objective teaches the encoder what distinguishes one claim, or one provider's claims, from another. That structure is real, as the falling losses and the probes' gains over random encoders show, but it is not what the labels encode, and the part that predicts the label, provider size, already reaches the classifier through the scalars.
+
+We first suspected the pretext tasks themselves. The claim-level and bag-level views cannot see provider size, so these objectives train the encoder to ignore the quantity that predicts the label. The size-preserving and tailored methods were built to answer that objection: their views are halves of the whole bag summarised by a sum, and the tailored method also matches batches on billing, keeps corrupted claims plausible and adds seven claim inputs. None of them produced a gain, which points to the information available rather than to the design of the pretext task. Two conditions under which contrastive pretraining has helped elsewhere are also missing. In pathology, self-supervised features learned on the image patches of the training slides raised slide-level ROC-AUC on Camelyon16 from 0.54 to 0.89 over ImageNet features \cite{li2021dsmil}; in fraud detection, self-supervised pretraining improved a tabular transformer only when tens of millions of unlabelled transactions were available \cite{krutikov2024booking}. Our encoders see 9 or 16 engineered numbers per claim from about 3,000 providers. On tabular data more generally, objectives that use the target outperform purely self-supervised ones \cite{rubachev2022revisiting}, and contrastive pretraining with random feature corruption gave average relative accuracy gains of 1\% to 2\% with all labels and 2\% to 4\% with a quarter of them across 69 benchmark datasets, though not on every dataset \cite{bahri2022scarf}.
+
+The tailored method on 16 inputs was the only one to lower AP clearly, at 10\% and 25\% of labels, in cross-validation and on the test set. We have not tested an explanation. Its no-pretraining reference was already weaker than the 9-input model, which suggests that the extra inputs give a network trained on 20 to 30 fraudulent providers more room to overfit, and pretraining on those inputs may add to it.
+
+We also checked whether the claims were grouped into providers at random, which would remove the within-bag structure that both MIL and bag-level contrast depend on. They do not appear to be: among providers with at least 50 claims, the median provider draws 93\% of its claims from beneficiaries in a single state, and only 6\% of attending physicians bill under more than one provider.
+
+The positive control supports this reading (Section~\ref{sec:5.7}). With the same networks and protocol, a pattern carried by a median of one claim per flagged provider raised AP by 0.086 with all labels, and by up to 0.28 at higher rates. Had the real claims carried a fraud signal of that kind and strength, the main study would most likely have found it. The control also clears the pretext tasks: on planted data, all three objectives picked up the pattern without labels, the size-preserving one most strongly, and probes on its encoders beat random encoders by up to 0.124 AP. The noisy control (Section~\ref{sec:5.8}) adds two things. This sensitivity does not depend on a perfect marker: MIL still gained 0.094 AP when 71\% of the providers showing the pattern were honest. And the same networks found nothing when the pattern carried no information beyond size, where warm-started networks behaved as they do on the real claims, mostly never leaving their logistic starting point. The hidden-pattern control (Section~\ref{sec:5.9}) extends this to a signal that no provider summary can see: with all labels, MIL found high bills moved onto simple visits at every strength and beat XGBoost by up to 0.21 AP, and sum pooling, which can represent a count of claims of one kind, found the pattern first. None of the controls can exclude a subtler signal, spread over many claim fields or held in diagnosis and procedure codes, which our claim inputs do not carry (Section~\ref{sec:7.4}).
+
+\subsection{When contrastive pretraining helps}\label{sec:6.3}
+
+The positive control answers our research question for this setting. Averaged over the three methods, pretraining helped only when three conditions held together: the claims carried signal that the provider totals did not, labels were scarce, and the classifier started from random weights. Without such signal, as in the real data, no method gained 0.02 AP at any budget. With signal and all labels, fine-tuning without pretraining learned the pattern about as well as fine-tuning after it, and a warm start began from a solution that pretraining did not improve; the one per-method exception, a bag-level gain of 0.021 AP with a warm start and all labels at 1\%, sits at the edge of the margin. At 10\% of the labels the average gain was largest at a rate of 5\% and smaller at 20\%, where a cold-started network without pretraining already reached 0.918 AP. The noisy control showed that a less specific signal does not change this: when honest providers shared the pattern, the average gain stayed below 0.02 AP at every level, the encoders still learned the pattern without labels, and a pretrained cold start never beat a plain warm start.
+
+The hidden-pattern control was the fairest test we could give pretraining. The summary models were blind to the pattern, and with 10\% of the labels MIL left 0.12 to 0.19 AP of room that a model told where to look could use. Pretraining did not fill it: the preregistered test found it equivalent to no pretraining at two strengths and inconclusive at the third, where the average gain of 0.016 AP rested on one of three seeds, and probes showed that the encoders had not learned the pattern without labels. The objectives we tested make an encoder separate one provider's claims from another's; nothing in them makes it notice that simple visits are billed like complex ones. This control also qualifies our advice on warm starts. When the signal lies only in the claims, starting from the logistic solution held many networks at the totals, and a cold start, pretrained or not, did better.
+
+Even where it helped, pretraining did about as much as starting the classifier from the logistic solution, which costs one logistic regression. This is in line with tabular benchmarks, where contrastive pretraining gave modest gains that varied across datasets \cite{bahri2022scarf}. For provider fraud, the practical order is to establish first, with a positive control and a linear model fitted to convergence, whether the claims carry signal beyond the provider totals, and to consider pretraining only if they do and labels are scarce.
+
+\subsection{Implications for work on this benchmark}\label{sec:6.4}
+
+An untrained sort by total reimbursement reaches ROC-AUC 0.937 and a cross-validated AP of 0.686 on this dataset. Reported results should be read against these values. Our results lead to six recommendations for studies that use the dataset:
+
+\begin{enumerate}
+  \item report the billing ranker, with the same metric and split, next to every model;
+  \item report AP or another precision-oriented metric alongside accuracy and ROC-AUC, because a 9\% prevalence makes accuracy uninformative;
+  \item evaluate within strata of billing volume, to separate what a model adds beyond size;
+  \item describe the data as of unknown origin and probably synthetic, and avoid claims about detecting real Medicare fraud;
+  \item in label-budget studies, give every budget the same number of optimisation steps and report a linear model fitted to convergence on the same inputs;
+  \item test claim-level models with a positive control, a pattern planted in the claims at known rates, so that a null result can be told apart from a model that cannot learn from claims.
+\end{enumerate}
+
+The one positive result deserves a careful reading. XGBoost with all labels exceeds the ranker in every fold, within the largest billers and on the test set (+0.072 AP, 0.019 to 0.125), so the provider summaries carry some information beyond total reimbursement that a tree model can use and a logistic model on the same summaries does not. The cross-validated margin, 0.038 AP, is small and falls to 0.006 in one fold, and at 10\% of the labels XGBoost is 0.078 AP below the ranker.
+
+\section{Limitations}\label{sec:7}
+
+\subsection{A single dataset}\label{sec:7.1}
+
+All findings concern one benchmark. Whether labels from other sources, such as LEIE exclusions matched to CMS utilisation data \cite{bauder2018effects}, also follow billing volume remains to be tested, and the answer would show whether our findings describe this dataset or provider-fraud labels more generally.
+
+\subsection{Reuse of the development data}\label{sec:7.2}
+
+Every cross-validated number comes from a development pool that was used in earlier rounds of the project, and the 811 providers merged from the former selection set were used for checkpoint selection in several of them, so the cross-validated estimates may be optimistic. Several protocol settings were changed after outer scores had been seen (Section~\ref{sec:4.4}), and the last four pretraining methods were designed after the first pretraining results. During early exploration, the relation between billing and the label was also examined on all labelled providers, including the test set; the figures reported here were recomputed on the development pool, and no model was scored on the test set before the final run. The test hypotheses were revised after cross-validation and before scoring, and both wordings are reported (Section~\ref{sec:5.5}).
+
+\subsection{Uncertainty estimates}\label{sec:7.3}
+
+Three outer folds give a weak basis for variance, and the bootstrap intervals hold the trained models fixed. Runs pooled in one comparison share folds and, for pretrained arms, encoders, so their intervals are narrower than independent replications would give. The noisy control measured part of what this leaves out: with 10\% of the labels, the average pretraining effect moved by up to 0.027 AP between training seeds with a cold start and 0.041 with a warm start, against intervals about $\pm$0.006 wide, so differences of less than about 0.03 AP between settings should not be interpreted. The test set is a single split with 76 fraudulent providers, so its intervals are wide: in our power check, XGBoost's advantage over the ranker would have been confirmed on only one of the three cross-validation folds treated as test sets.
+
+\subsection{Scope of the pretraining study}\label{sec:7.4}
+
+We tested six contrastive objectives, one fine-tuning configuration for each starting point, and numeric claim inputs only; diagnosis and procedure codes never reached the claim encoder. In an exploratory check outside the locked protocol, adding 59 provider features derived from codes, physicians and beneficiaries to gradient boosting lowered AP, and the seven claim inputs we did add lowered it too (Section~\ref{sec:5.4}), which makes it unlikely, though not certain, that richer claim inputs would change the conclusion.
+
+The claim-level method masked features to zero, which \cite{bahri2022scarf} found weaker than replacing them with draws from their marginal distributions. The tailored methods used a related replacement, with values from claims of the same type, but only for providers with fewer than four claims. Non-contrastive pretraining, such as masked-feature reconstruction, was not tested.
+
+\subsection{Scope of the positive control}\label{sec:7.5}
+
+The first control plants one pattern, defined by two claim fields, in outpatient claims of flagged providers only, and every planted claim has the same values. The noisy control relaxed one simplification by giving the pattern to honest providers too, but it kept the same claim, so it changes how specific the pattern is, not how hard it is to learn. Each of the two fields is uncommon on its own (4.7\% of outpatient claims last 20 days or more and 2.7\% carry nine codes), which is also why the summary models picked the pattern up. The hidden-pattern control removed this shortcut with a pattern that no single field reveals, but it is still one rule with a fixed threshold, planted by swapping amounts that already exist, and its threshold and strengths were chosen with the reference model and a pilot of MIL without pretraining. With all labels, the cap of 8,000 updates stopped 22\% and 28\% of cold-started sum-pooling runs at strengths 1/4 and 1/2, and 61\% of warm-started ones at 1/2, so MIL's detection gains there may be underestimated. The controls tested three of the six pretraining methods, at two label budgets and in cross-validation only, and were designed, with their predictions, after the main results were known. The cap of 4,000 updates stopped 61\% and 51\% of the first control's networks at rates of 1\% and 5\% with all labels; doubling it in the noisy control moved the affected runs at 5\% by 0.004 AP on average, so the cap did not bias the detection gains at that rate.
+
+\subsection{Provenance}\label{sec:7.6}
+
+The link to DE-SynPUF rests on structural evidence. It would be confirmed or refuted by a statement from the dataset author or by matching records against the public DE-SynPUF samples.
+
+\section{Conclusion}\label{sec:8}
+
+We set out to test whether contrastive pretraining helps multiple instance learning detect fraudulent providers when labels are scarce. On a widely used public benchmark, it does not. Six pretraining methods whose losses fell well below chance gave no gain of 0.02 AP or more, in cross-validation or on a held-out test set, across cold and warm starts, three pooling operators and four label budgets, and our tailored method with seven extra claim inputs lowered AP at small budgets. Trained with the same number of optimisation steps at every budget, MIL models did no better than a logistic regression on four provider totals, which in turn matched sorting providers by total reimbursement. Only gradient-boosted trees on provider summaries, trained with all labels, exceeded that ranking, by 0.038 AP in cross-validation and 0.072 on the test set.
+
+A positive control showed when the answer changes. When a claim pattern was planted in the flagged providers' claims, the same MIL models detected it at a median of one planted claim per flagged provider and gained up to 0.28 AP. Pretraining then helped at a planting rate of 5\%, by 0.022 AP on average and 0.030 with size-preserving views, but only with 10\% of the labels and a randomly initialised classifier, and by about as much as a warm start gave without pretraining. When honest providers also carried the pattern, the gain of MIL fell in step with what the pattern said about the label and vanished when it said nothing, and pretraining, averaged over the three methods, stayed below 0.02 AP at every level, although single methods reached 0.033. When the pattern was hidden in a combination of two claim fields that no provider summary could see, MIL with all labels found it, but with 10\% of the labels it left 0.12 to 0.19 AP to a reference told where to look, and pretraining did not close that gap. Contrastive pretraining helped multiple instance learning only when the claims carried signal that the provider totals did not, and even then by little; in the real claims of this benchmark we found no such signal.
+
+The audit explains much of this. Fraud prevalence in the benchmark rises from 0\% to 60\% across billing deciles, claim content shows no detectable fraud signal beyond volume, and the claims share the structure of a synthetic CMS file whose provider identities were altered. Until the origin of the labels is documented, results on this dataset should be reported against a billing-volume baseline, and claims about detecting real Medicare fraud should be avoided. Label-budget studies on any dataset should also hold the number of optimisation steps fixed across budgets, or their low-budget results will measure training length as much as the value of labels. Finally, a positive control with a pattern planted at known rates is an inexpensive way to tell a null result about the data from a model that cannot learn from them.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

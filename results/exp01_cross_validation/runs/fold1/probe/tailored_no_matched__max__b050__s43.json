@@ -1,0 +1,10 @@
+{
+  "split": "fold1",
+  "arm": "tailored_no_matched",
+  "kind": "max",
+  "budget": 0.5,
+  "seed": 43,
+  "C": 1.0,
+  "selection_ap": 0.6385418320172055,
+  "average_precision": 0.5708124926610094
+}

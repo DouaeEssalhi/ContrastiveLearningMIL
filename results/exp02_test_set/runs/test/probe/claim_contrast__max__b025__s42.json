@@ -1,0 +1,10 @@
+{
+  "split": "test",
+  "arm": "claim_contrast",
+  "kind": "max",
+  "budget": 0.25,
+  "seed": 42,
+  "C": 0.01,
+  "selection_ap": 0.5037026391131271,
+  "average_precision": null
+}

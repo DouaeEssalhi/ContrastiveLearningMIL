@@ -1,0 +1,6 @@
+{
+  "split": "fold2",
+  "model": "logistic_scalars",
+  "budget": 0.25,
+  "average_precision": 0.6800813401665615
+}

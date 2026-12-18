@@ -1,0 +1,10 @@
+{
+  "written": "before any training in this run",
+  "basis": "A CPU pilot on the same folds (NumPy re-implementation; see the run guide) informed these predictions; they are therefore confirmatory for this run but not blind to earlier results.",
+  "margin": 0.02,
+  "P1": "Equivalence: for every pretrained arm and both fine-tuning protocols, the AP difference from its no-pretraining reference (pooled over poolings, folds and seeds) has a 90% interval inside +/-0.02 at every budget.",
+  "P2": "Warm-started MIL without pretraining (pooled over poolings) is within +/-0.02 AP of the logistic model on the four scalars at every budget (90% interval).",
+  "P3": "Linear probes: no encoder (pretrained or random) adds more than 0.01 AP to the scalars-only probe at any budget (mean over embedding kinds, folds and seeds).",
+  "P4": "Tuned XGBoost beats the billing ranker at 100% labels (95% interval above zero), and no tuned neural model (MIL or aggregate MLP) has a higher mean AP than tuned XGBoost at 100%.",
+  "P5": "Exploratory: the seven enriched claim inputs without pretraining (scratch_enriched minus scratch) change AP by less than 0.02 at every budget, in both protocols."
+}

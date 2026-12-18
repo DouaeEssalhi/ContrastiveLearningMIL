@@ -1,0 +1,11 @@
+{
+  "pooling": "scalars_only",
+  "condition": "scratch",
+  "fold": 2,
+  "budget": 0.25,
+  "seed": 44,
+  "selection_ap": 0.670033926430485,
+  "best_epoch": 40,
+  "epochs_run": 40,
+  "seconds": 19.10968852043152
+}

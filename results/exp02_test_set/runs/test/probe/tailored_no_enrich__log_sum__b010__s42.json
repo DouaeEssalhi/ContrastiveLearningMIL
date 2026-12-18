@@ -1,0 +1,10 @@
+{
+  "split": "test",
+  "arm": "tailored_no_enrich",
+  "kind": "log_sum",
+  "budget": 0.1,
+  "seed": 42,
+  "C": 0.1,
+  "selection_ap": 0.5545527328422065,
+  "average_precision": null
+}

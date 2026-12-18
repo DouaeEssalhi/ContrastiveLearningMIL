@@ -1,0 +1,14 @@
+{
+  "split": "test",
+  "arm": "claim_contrast",
+  "pooling": "attention_count",
+  "protocol": "warm",
+  "budget": 0.5,
+  "seed": 43,
+  "average_precision": null,
+  "selection_ap": 0.5962510500931675,
+  "best_step": 900,
+  "steps": 1900,
+  "capped": false,
+  "seconds": 28.245978832244873
+}

@@ -1,0 +1,6 @@
+{
+  "split": "p005_fold3",
+  "model": "logistic_summaries",
+  "budget": 1.0,
+  "average_precision": 0.7967518014446574
+}

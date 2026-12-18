@@ -1,0 +1,186 @@
+{
+  "config": {
+    "version": "test_v12",
+    "outer_seed": 20261017,
+    "outer_folds": 1,
+    "merge_validation": true,
+    "split_seeds": {
+      "fit_selection": 7000,
+      "fit_order": 5000,
+      "selection_order": 5300
+    },
+    "selection_fraction": 0.3,
+    "budgets": [
+      0.1,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "poolings": [
+      "sum_count",
+      "max_count",
+      "attention_count"
+    ],
+    "extra_columns": [
+      "claim_count",
+      "unique_patients",
+      "claims_per_patient",
+      "reimbursement_sum"
+    ],
+    "trivial_baselines": [
+      "reimbursement_sum",
+      "claim_count",
+      "unique_patients"
+    ],
+    "arms": {
+      "scratch": {
+        "objective": null,
+        "enriched": false,
+        "matched": false
+      },
+      "claim_contrast": {
+        "objective": "claim_contrast",
+        "enriched": false,
+        "matched": false
+      },
+      "bag_contrast": {
+        "objective": "bag_contrast",
+        "enriched": false,
+        "matched": false
+      },
+      "bag_sum_contrast": {
+        "objective": "bag_sum_contrast",
+        "enriched": false,
+        "matched": false
+      },
+      "tailored_no_enrich": {
+        "objective": "tailored",
+        "enriched": false,
+        "matched": true
+      },
+      "scratch_enriched": {
+        "objective": null,
+        "enriched": true,
+        "matched": false
+      },
+      "tailored_full": {
+        "objective": "tailored",
+        "enriched": true,
+        "matched": true
+      },
+      "tailored_no_matched": {
+        "objective": "tailored",
+        "enriched": true,
+        "matched": false
+      }
+    },
+    "protocols": {
+      "cold": {
+        "start": "cold",
+        "lr": 0.001,
+        "lr_head": 0.01
+      },
+      "warm": {
+        "start": "warm",
+        "lr": 0.001,
+        "lr_head": 0.001
+      }
+    },
+    "train": {
+      "hidden": [
+        64,
+        32
+      ],
+      "dropout": 0.1,
+      "weight_decay": 0.0001,
+      "batch": 16,
+      "clip": 5.0,
+      "max_steps": 4000,
+      "every": 50,
+      "floor": 500,
+      "patience": 20,
+      "train_encoder": true
+    },
+    "pretrain": {
+      "hidden": [
+        64,
+        32
+      ],
+      "projection_dim": 32,
+      "epochs": 20,
+      "batch": 64,
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "clip": 5.0,
+      "temperature": 0.2,
+      "corruption": 0.2,
+      "subbag": 32,
+      "small_bag": 4
+    },
+    "tuned_models": {
+      "mil_sum": "sum_count",
+      "mil_max": "max_count",
+      "mil_attention": "attention_count",
+      "aggregate_mlp": "identity"
+    },
+    "tune_space": {
+      "start": [
+        "cold",
+        "warm"
+      ],
+      "lr": [
+        0.001,
+        0.003
+      ],
+      "dropout": [
+        0.1,
+        0.3
+      ]
+    },
+    "tuned_seed": 42,
+    "xgb": {
+      "rounds": 500,
+      "patience": 30,
+      "depth": [
+        2,
+        4
+      ],
+      "eta": [
+        0.03,
+        0.1
+      ],
+      "child": [
+        1,
+        5
+      ],
+      "seeds": [
+        8101
+      ]
+    },
+    "probe_C": [
+      0.01,
+      0.1,
+      1.0
+    ],
+    "probe_kinds": [
+      "log_sum",
+      "mean",
+      "max"
+    ],
+    "equivalence_margin": 0.02,
+    "bootstrap_replicates": 2000,
+    "bootstrap_seed": 778
+  },
+  "code_sha": "test_v12_001",
+  "data_files": {
+    "Train-": "09315a0e0c262ddfb91df15df76b196a80de2ff1001fad46b362b562df2e7e43",
+    "Train_Inpatientdata": "395bc2d01a102bf44a26ba4b36c63e7086943eaf2d5d1489c776bf47d1613ac0",
+    "Train_Outpatientdata": "f532ed7e25f50d6abf3ba89ceeb2a23e2a352792f90d086b13999a561fd23889"
+  },
+  "baseline_metadata_sha": "a1a96b75f7f1cea0464a4cff98b6a4198e79e2633befa99960d114ccb4abed21"
+}

@@ -1,0 +1,6 @@
+{
+  "split": "test",
+  "model": "rank_claim_count",
+  "budget": null,
+  "average_precision": null
+}

@@ -1,0 +1,6 @@
+{
+  "split": "test",
+  "model": "logistic_summaries",
+  "budget": 0.1,
+  "average_precision": null
+}

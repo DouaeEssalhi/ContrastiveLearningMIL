@@ -1,0 +1,14 @@
+{
+  "split": "test",
+  "arm": "bag_sum_contrast",
+  "pooling": "sum_count",
+  "protocol": "cold",
+  "budget": 0.1,
+  "seed": 44,
+  "average_precision": null,
+  "selection_ap": 0.5562912864919562,
+  "best_step": 550,
+  "steps": 1550,
+  "capped": false,
+  "seconds": 8.504171133041382
+}

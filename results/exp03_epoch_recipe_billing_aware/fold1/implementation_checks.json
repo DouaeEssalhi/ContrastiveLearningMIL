@@ -1,0 +1,62 @@
+[
+  {
+    "check": "nt_xent",
+    "identical_views": 0.2337627112865448,
+    "random_views": 3.9312729835510254,
+    "passed": true
+  },
+  {
+    "check": "pretrain_claim_contrast",
+    "first": 4.690795421600342,
+    "last": 4.5804784297943115,
+    "weight_change": 0.006012998521327972,
+    "passed": true
+  },
+  {
+    "check": "transfer_claim_contrast",
+    "encoder_changed": true,
+    "head_preserved": true,
+    "passed": true
+  },
+  {
+    "check": "pretrain_bag_contrast",
+    "first": 4.680264949798584,
+    "last": 4.506863594055176,
+    "weight_change": 0.006025642156600952,
+    "passed": true
+  },
+  {
+    "check": "transfer_bag_contrast",
+    "encoder_changed": true,
+    "head_preserved": true,
+    "passed": true
+  },
+  {
+    "check": "downstream_max_count",
+    "initial_bce": 0.6302598714828491,
+    "final_bce": 1.2879983842140064e-05,
+    "tiny_accuracy": 1.0,
+    "passed": true
+  },
+  {
+    "check": "downstream_sum_count",
+    "initial_bce": 0.6757270097732544,
+    "final_bce": 0.003833737690001726,
+    "tiny_accuracy": 1.0,
+    "passed": true
+  },
+  {
+    "check": "downstream_attention_count",
+    "initial_bce": 0.6795850992202759,
+    "final_bce": 1.1922606972802896e-06,
+    "tiny_accuracy": 1.0,
+    "passed": true
+  },
+  {
+    "check": "control_and_billing_scalar",
+    "control_ignores_bag": true,
+    "control_uses_billing": true,
+    "mil_uses_billing": true,
+    "passed": true
+  }
+]

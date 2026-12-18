@@ -1,0 +1,11 @@
+{
+  "pooling": "sum_count",
+  "condition": "bag_contrast",
+  "fold": 3,
+  "budget": 0.25,
+  "seed": 44,
+  "selection_ap": 0.48730019069734254,
+  "best_epoch": 8,
+  "epochs_run": 16,
+  "seconds": 13.338829517364502
+}

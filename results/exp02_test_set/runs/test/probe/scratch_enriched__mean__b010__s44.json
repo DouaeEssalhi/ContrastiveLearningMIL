@@ -1,0 +1,10 @@
+{
+  "split": "test",
+  "arm": "scratch_enriched",
+  "kind": "mean",
+  "budget": 0.1,
+  "seed": 44,
+  "C": 0.1,
+  "selection_ap": 0.4802651102469943,
+  "average_precision": null
+}

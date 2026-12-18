@@ -1,0 +1,10 @@
+{
+  "split": "q033_fold2",
+  "arm": "claim_contrast",
+  "kind": "log_sum",
+  "budget": 1.0,
+  "seed": 42,
+  "C": 1.0,
+  "selection_ap": 0.7267512945456779,
+  "average_precision": 0.7331076250381159
+}

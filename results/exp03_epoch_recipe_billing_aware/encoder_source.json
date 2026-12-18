@@ -1,0 +1,5 @@
+{
+  "source": "/kaggle/input",
+  "files_imported": 54,
+  "note": "Empty source means the encoders were pretrained again in this run from the same seeds."
+}

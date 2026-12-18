@@ -1,0 +1,38 @@
+% Figure 1: model architectures. Needs TikZ with the positioning, arrows.meta, fit, backgrounds and calc libraries,
+% and the colours defined in the preamble of main.tex.
+\begin{tikzpicture}[
+  font=\scriptsize, node distance=0.42cm,
+  box/.style={draw=black!28, rounded corners=2.5pt, line width=0.6pt, fill=white, align=left,
+              text width=#1, inner sep=4.5pt, minimum height=1.9cm},
+  box/.default=3.2cm,
+  hl/.style={draw=figblue, line width=1pt, fill=figblue!7},
+  arr/.style={-{Stealth[length=4.5pt,width=3.6pt]}, line width=0.6pt, draw=black!45},
+  sub/.style={text=black!62}]
+\node[box] (bag) {\textbf{\footnotesize Provider = bag}\\[2pt]
+  {\color{black!62}1 to 4,739 claims\\ 9 numbers per claim\\ (16 in three arms)}};
+\node[box, right=of bag] (enc) {\textbf{\footnotesize Claim encoder}\\[2pt]
+  {\color{black!62}$9$ or $16 \to 64 \to 32$\\ ReLU; same weights\\ for every claim}};
+\node[box, hl, right=of enc] (pool) {\textbf{\footnotesize Pooling (varies)}\\[2pt]
+  {\color{black!62}max, $\log(1+\mathrm{sum})$\\ or gated attention\\ $\to$ one 32-d vector}};
+\node[box, right=of pool] (cls) {\textbf{\footnotesize Classifier}\\[2pt]
+  {\color{black!62}dropout + linear\\ $\to$ score; warm start:\\ weights of the\\ 4-scalar logistic}};
+\draw[arr] (bag) -- (enc);
+\draw[arr] (enc) -- (pool);
+\draw[arr] (pool) -- (cls);
+\node[box=5.4cm, minimum height=0pt, below=0.8cm of cls.south east, anchor=north east] (sc)
+  {\textbf{\footnotesize Provider scalars}\\[2pt]
+  {\color{black!62}claim count, unique patients,\\ claims per patient,\\ total reimbursement (log, scaled)}};
+\draw[arr] (sc.north -| cls.south) -- node[left, sub] {appended after pooling} (cls.south);
+% baselines
+\node[anchor=north west, font=\footnotesize\bfseries, inner sep=0pt] (gt) at ($(bag.west |- sc.south) + (0.3cm,-0.6cm)$)
+  {Baselines without a claim encoder};
+\node[box=4.3cm, minimum height=1.2cm, below=0.25cm of gt.south west, anchor=north west] (mlp)
+  {\textbf{\footnotesize Aggregate MLP}\\[2pt] {\color{black!62}14 summaries $\to 64 \to 32$;\\ 4 scalars appended $\to$ linear}};
+\node[box=4.3cm, minimum height=1.2cm, right=0.4cm of mlp] (xgb)
+  {\textbf{\footnotesize XGBoost}\\[2pt] {\color{black!62}the same 14 summaries,\\ 8 settings tuned per budget}};
+\node[box=4.3cm, minimum height=1.2cm, right=0.4cm of xgb] (rank)
+  {\textbf{\footnotesize Billing ranker}\\[2pt] {\color{black!62}sort by total reimbursement;\\ no training, no labels}};
+\begin{scope}[on background layer]
+  \node[fit=(gt)(mlp)(xgb)(rank), fill=black!4, draw=black!14, rounded corners=3pt, inner sep=7pt] {};
+\end{scope}
+\end{tikzpicture}

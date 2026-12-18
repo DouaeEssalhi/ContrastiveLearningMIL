@@ -1,0 +1,26 @@
+{
+  "written": "before any training on planted data (22 November 2026), after the main cross-validation (v10) and test-set (v12) results",
+  "basis": "The pattern, strengths and predictions were chosen from label-free claim distributions and from the number of outpatient claims of flagged providers (median 96). No model was trained on planted data before this run.",
+  "purpose": "Positive control. The main study found no claim-level signal beyond four provider totals. Here a rare claim pattern is planted in flagged providers' outpatient claims, leaving the four totals unchanged, to test whether the same models detect claim-level signal when it exists, and whether contrastive pretraining helps once it does.",
+  "pattern": {
+    "seed": 20261122,
+    "claim_type": "outpatient",
+    "duration_days": 20,
+    "diagnosis_count": 9,
+    "pattern_rule": "outpatient claim, duration >= 20 days, >= 9 diagnosis codes"
+  },
+  "strengths": [
+    0.0,
+    0.01,
+    0.05,
+    0.2
+  ],
+  "margin": 0.02,
+  "C1": "Detection: at strengths 5% and 20%, with 100% of labels, MIL without pretraining from a cold start (pooled over the three poolings, folds and seeds) beats the logistic model on the four scalars by more than 0.02 AP, with the 95% interval of the difference above zero.",
+  "C2": "Dose response: with 100% of labels and a cold start, the pooled MIL-minus-logistic difference rises with strength: 0% < 1% < 5% < 20%.",
+  "C3": "Warm start: with 100% of labels, warm-started MIL stays equivalent to the logistic model at strength 0% (90% interval inside +/-0.02, as in the main study) and gains more than 0.02 AP at strength 20% (95% interval above zero).",
+  "C4": "Exploratory, no direction predicted: the average of the three pretraining methods minus no pretraining (pooled over poolings, folds and seeds) for each strength, start and budget. Pretraining is called helpful where the 95% interval lies above zero and the estimate exceeds +0.02, and harmful where the interval lies below zero and the estimate is below -0.02.",
+  "C5": "Exploratory: frozen-encoder probes, pretrained minus random encoders and each against the scalars alone, by strength.",
+  "C6": "Exploratory: XGBoost and the logistic model on the 14 provider summaries against the logistic model on the four scalars, by strength. The plant moves mean and maximum duration and mean diagnosis count, so summaries may detect it too.",
+  "checks": "The logistic model on the four scalars must give identical scores at every strength (its inputs do not change), and strength 0% must reproduce the original inputs exactly."
+}

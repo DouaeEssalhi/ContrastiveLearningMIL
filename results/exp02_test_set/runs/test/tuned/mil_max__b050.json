@@ -1,0 +1,99 @@
+{
+  "split": "test",
+  "model": "mil_max",
+  "budget": 0.5,
+  "selection_ap": 0.633180006549709,
+  "average_precision": null,
+  "chosen": {
+    "start": "warm",
+    "lr": 0.003,
+    "dropout": 0.1,
+    "selection_ap": 0.633180006549709,
+    "evaluation_ap": null,
+    "steps": 3650,
+    "best_step": 2650,
+    "capped": false
+  },
+  "candidates": [
+    {
+      "start": "cold",
+      "lr": 0.001,
+      "dropout": 0.1,
+      "selection_ap": 0.6244862568239371,
+      "evaluation_ap": null,
+      "steps": 2550,
+      "best_step": 1550,
+      "capped": false
+    },
+    {
+      "start": "cold",
+      "lr": 0.001,
+      "dropout": 0.3,
+      "selection_ap": 0.6104472683540332,
+      "evaluation_ap": null,
+      "steps": 2550,
+      "best_step": 1550,
+      "capped": false
+    },
+    {
+      "start": "cold",
+      "lr": 0.003,
+      "dropout": 0.1,
+      "selection_ap": 0.6282086172550132,
+      "evaluation_ap": null,
+      "steps": 2450,
+      "best_step": 1450,
+      "capped": false
+    },
+    {
+      "start": "cold",
+      "lr": 0.003,
+      "dropout": 0.3,
+      "selection_ap": 0.6241984216883228,
+      "evaluation_ap": null,
+      "steps": 4000,
+      "best_step": 3200,
+      "capped": true
+    },
+    {
+      "start": "warm",
+      "lr": 0.001,
+      "dropout": 0.1,
+      "selection_ap": 0.6192065589725088,
+      "evaluation_ap": null,
+      "steps": 3600,
+      "best_step": 2600,
+      "capped": false
+    },
+    {
+      "start": "warm",
+      "lr": 0.001,
+      "dropout": 0.3,
+      "selection_ap": 0.5876396583520581,
+      "evaluation_ap": null,
+      "steps": 1450,
+      "best_step": 0,
+      "capped": false
+    },
+    {
+      "start": "warm",
+      "lr": 0.003,
+      "dropout": 0.1,
+      "selection_ap": 0.633180006549709,
+      "evaluation_ap": null,
+      "steps": 3650,
+      "best_step": 2650,
+      "capped": false
+    },
+    {
+      "start": "warm",
+      "lr": 0.003,
+      "dropout": 0.3,
+      "selection_ap": 0.5876396583520581,
+      "evaluation_ap": null,
+      "steps": 1450,
+      "best_step": 0,
+      "capped": false
+    }
+  ]
+}

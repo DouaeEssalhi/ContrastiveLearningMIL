@@ -1,0 +1,99 @@
+{
+  "split": "fold2",
+  "model": "mil_max",
+  "budget": 0.25,
+  "selection_ap": 0.6866599140170617,
+  "average_precision": 0.6780079308352324,
+  "chosen": {
+    "start": "warm",
+    "lr": 0.001,
+    "dropout": 0.1,
+    "selection_ap": 0.6866599140170617,
+    "evaluation_ap": 0.6780079308352324,
+    "steps": 1450,
+    "best_step": 0,
+    "capped": false
+  },
+  "candidates": [
+    {
+      "start": "cold",
+      "lr": 0.001,
+      "dropout": 0.1,
+      "selection_ap": 0.6398160076694446,
+      "evaluation_ap": 0.6270271192254694,
+      "steps": 1900,
+      "best_step": 900,
+      "capped": false
+    },
+    {
+      "start": "cold",
+      "lr": 0.001,
+      "dropout": 0.3,
+      "selection_ap": 0.6585116898280157,
+      "evaluation_ap": 0.6211742725472373,
+      "steps": 4000,
+      "best_step": 3600,
+      "capped": true
+    },
+    {
+      "start": "cold",
+      "lr": 0.003,
+      "dropout": 0.1,
+      "selection_ap": 0.6518989738049037,
+      "evaluation_ap": 0.6318467187332596,
+      "steps": 2250,
+      "best_step": 1250,
+      "capped": false
+    },
+    {
+      "start": "cold",
+      "lr": 0.003,
+      "dropout": 0.3,
+      "selection_ap": 0.6698575343682893,
+      "evaluation_ap": 0.6156086175536786,
+      "steps": 2050,
+      "best_step": 1050,
+      "capped": false
+    },
+    {
+      "start": "warm",
+      "lr": 0.001,
+      "dropout": 0.1,
+      "selection_ap": 0.6866599140170617,
+      "evaluation_ap": 0.6780079308352324,
+      "steps": 1450,
+      "best_step": 0,
+      "capped": false
+    },
+    {
+      "start": "warm",
+      "lr": 0.001,
+      "dropout": 0.3,
+      "selection_ap": 0.6866599140170617,
+      "evaluation_ap": 0.6780079308352324,
+      "steps": 1450,
+      "best_step": 0,
+      "capped": false
+    },
+    {
+      "start": "warm",
+      "lr": 0.003,
+      "dropout": 0.1,
+      "selection_ap": 0.6866599140170617,
+      "evaluation_ap": 0.6780079308352324,
+      "steps": 1450,
+      "best_step": 0,
+      "capped": false
+    },
+    {
+      "start": "warm",
+      "lr": 0.003,
+      "dropout": 0.3,
+      "selection_ap": 0.6866599140170617,
+      "evaluation_ap": 0.6780079308352324,
+      "steps": 1450,
+      "best_step": 0,
+      "capped": false
+    }
+  ]
+}

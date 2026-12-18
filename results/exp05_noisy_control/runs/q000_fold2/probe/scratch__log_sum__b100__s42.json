@@ -1,0 +1,10 @@
+{
+  "split": "q000_fold2",
+  "arm": "scratch",
+  "kind": "log_sum",
+  "budget": 1.0,
+  "seed": 42,
+  "C": 1.0,
+  "selection_ap": 0.86196754064365,
+  "average_precision": 0.9055788811088142
+}

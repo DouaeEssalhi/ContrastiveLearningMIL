@@ -1,0 +1,10 @@
+{
+  "split": "q010_fold2",
+  "arm": "scratch",
+  "kind": "max",
+  "budget": 0.1,
+  "seed": 43,
+  "C": 0.1,
+  "selection_ap": 0.4102211688812996,
+  "average_precision": 0.5877379254702954
+}

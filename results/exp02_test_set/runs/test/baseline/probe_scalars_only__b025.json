@@ -1,0 +1,8 @@
+{
+  "split": "test",
+  "model": "probe_scalars_only",
+  "budget": 0.25,
+  "C": 1.0,
+  "selection_ap": 0.6231089725938305,
+  "average_precision": null
+}

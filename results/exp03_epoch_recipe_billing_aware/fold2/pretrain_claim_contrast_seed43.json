@@ -1,0 +1,12 @@
+{
+  "objective": "claim_contrast",
+  "fold": 2,
+  "seed": 43,
+  "pool_providers": 3065,
+  "first_epoch_loss": 3.9894557942946753,
+  "last_epoch_loss": 2.867292324701945,
+  "max_weight_change": 0.37601882219314575,
+  "small_bag_draws": 0,
+  "seconds": 10.116838693618774,
+  "note": "Loss decline alone does not establish useful representations; the downstream comparison decides."
+}

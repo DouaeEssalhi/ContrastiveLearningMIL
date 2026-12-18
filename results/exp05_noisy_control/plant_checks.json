@@ -1,0 +1,152 @@
+[
+  {
+    "check": "q000_equals_v13_plant_at_5pct",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "q000_four_scalars_identical",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "q000_planted_only_in_behaving_outpatient_claims",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "q000_only_planted_claims_change",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "q000_planted_share_near_5%",
+    "value": 0.04936924469047746,
+    "passed": true
+  },
+  {
+    "check": "q000_flagged_plants_identical_to_q000",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "q000_contaminated_share_near_q",
+    "value": 0.0,
+    "passed": true
+  },
+  {
+    "check": "q000_no_unflagged_provider_contaminated",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "q010_four_scalars_identical",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "q010_planted_only_in_behaving_outpatient_claims",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "q010_only_planted_claims_change",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "q010_planted_share_near_5%",
+    "value": 0.04933973248516173,
+    "passed": true
+  },
+  {
+    "check": "q010_flagged_plants_identical_to_q000",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "q010_contaminated_share_near_q",
+    "value": 0.09932821497120921,
+    "passed": true
+  },
+  {
+    "check": "q010_contains_every_smaller_q",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "q033_four_scalars_identical",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "q033_planted_only_in_behaving_outpatient_claims",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "q033_only_planted_claims_change",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "q033_planted_share_near_5%",
+    "value": 0.04970920846838612,
+    "passed": true
+  },
+  {
+    "check": "q033_flagged_plants_identical_to_q000",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "q033_contaminated_share_near_q",
+    "value": 0.3462092130518234,
+    "passed": true
+  },
+  {
+    "check": "q033_contains_every_smaller_q",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "q100_four_scalars_identical",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "q100_planted_only_in_behaving_outpatient_claims",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "q100_only_planted_claims_change",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "q100_planted_share_near_5%",
+    "value": 0.04961821326621012,
+    "passed": true
+  },
+  {
+    "check": "q100_flagged_plants_identical_to_q000",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "q100_contaminated_share_near_q",
+    "value": 1.0,
+    "passed": true
+  },
+  {
+    "check": "q100_every_unflagged_provider_contaminated",
+    "value": 4168,
+    "passed": true
+  },
+  {
+    "check": "q100_contains_every_smaller_q",
+    "value": true,
+    "passed": true
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "split": "s100_fold3",
+  "model": "rank_claim_count",
+  "budget": null,
+  "average_precision": 0.38964606853446826
+}

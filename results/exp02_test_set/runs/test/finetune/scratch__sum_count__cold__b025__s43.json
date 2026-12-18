@@ -1,0 +1,14 @@
+{
+  "split": "test",
+  "arm": "scratch",
+  "pooling": "sum_count",
+  "protocol": "cold",
+  "budget": 0.25,
+  "seed": 43,
+  "average_precision": null,
+  "selection_ap": 0.6226253368810779,
+  "best_step": 1100,
+  "steps": 2100,
+  "capped": false,
+  "seconds": 12.109772682189941
+}

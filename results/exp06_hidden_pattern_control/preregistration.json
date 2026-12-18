@@ -1,0 +1,38 @@
+{
+  "written": "23 November 2026, before any pretrained model was trained on the real planted data; after the main cross-validation (v10), the test set (v12), the clean positive control (v13) and the noisy positive control (v14) had been analysed, and after the pilot described under basis",
+  "basis": "The threshold and strengths were chosen on the development pool in two steps. (1) Without training any neural model: the natural rate of the rule (a same-day outpatient claim with one diagnosis code billed at $1,000 or more) is 1.59% of flagged providers' outpatient claims and 1.61% of other providers', so it carries no signal; donors are 6.0% of flagged providers' outpatient claims. An exploratory rule-aware logistic model (the four scalars plus counts of outpatient claims by type and amount, fitted outside this notebook on each training fold or on random 10% subsets of it) reached AP 0.774, 0.863 and 0.960 with all labels at strengths 0.25, 0.5 and 1, and 0.738, 0.838 and 0.951 with 10% (three folds; the four scalars alone: 0.696 and 0.677). (2) A pilot of MIL without pretraining, cold start, fold 1, seed 7 (not one of this run's seeds), three poolings: AP minus the logistic model on the four scalars, averaged over poolings, was +0.043, +0.126 and +0.267 with all labels and -0.066, -0.027 and +0.206 with 10% at strengths 0.25, 0.5 and 1. No pretrained model was trained on the real planted data before these predictions were written (the notebook's dry run used shuffled labels), so the pretraining question (P1) is untouched by the pilot; the validity conditions (V1) are informed by it and are not independent predictions.",
+  "purpose": "In v13 and v14 the planted claim (20 days, 9 diagnosis codes) was unusual field by field, so even models on provider summaries saw it (XGBoost gained 0.141 AP at v13's 5%), and MIL without pretraining learned it from about 20 fraud cases. Pretraining then added at most about 0.02 AP. This run plants a pattern that exists only in the combination of fields: within each flagged provider, high bills move from complex claims to simple same-day visits. Every provider keeps the same amounts, so every provider summary of one field is unchanged and the summary models are blind by construction. The question is whether contrastive pretraining helps MIL find claim-level signal that is hidden in how fields combine, when labels are scarce.",
+  "design": {
+    "threshold": 1000.0,
+    "strengths": [
+      0.0,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "plant": {
+      "seed": 20261124,
+      "pair_seed": 20261125,
+      "threshold": 1000.0,
+      "claim_type": "outpatient",
+      "recipient": "same-day outpatient claim with exactly one diagnosis code and an amount below the threshold",
+      "donor": "outpatient claim of the same provider with an amount at or above the threshold that is not itself such a visit",
+      "pattern_rule": "outpatient claim, same day, exactly one diagnosis code, amount at or above the threshold"
+    },
+    "update_cap": 8000,
+    "note": "Everything else (folds, budgets, seeds, arms, poolings, starts, schedule, pretraining, probes, XGBoost, bootstrap) is as in v13 and v14."
+  },
+  "margin": 0.02,
+  "V1": "Validity: at strengths 0.5 and 1, with 100% of labels and a cold start, MIL without pretraining (pooled over the three poolings, folds and seeds) beats the logistic model on the four scalars by more than 0.02 AP, with the 95% interval of the difference above zero. No condition is set at strength 0.25.",
+  "V2": "Blindness, by construction: the logistic models on the four scalars and on the 14 summaries, XGBoost, the scalars-only probe and the rankers give identical scores at every strength.",
+  "P1": "Primary question, two-sided: at each strength 0.25, 0.5 and 1, the average over the three pretraining methods of pretrained minus no-pretraining AP, with 10% of labels and a cold start (81 pairs: three methods, poolings, folds and seeds). Its intervals come from a two-stage bootstrap that resamples the evaluation providers within each fold and class and the three training seeds within each fold, so they include seed-to-seed variation (v14 showed the provider-only intervals understate it). Helpful: estimate above +0.02 and the 98.3% interval (95% with a Bonferroni adjustment for three strengths) above zero. Harmful: the mirror case. Equivalent: the 90% interval inside +/-0.02. Otherwise inconclusive. Expectation from v13 and v14: equivalent at every strength; the test does not assume a direction.",
+  "secondary": [
+    "S1: the same comparison for each method, for the warm start and for 100% of labels, judged by the same rule; the provider-only intervals used in v13 and v14 are reported next to the two-stage ones.",
+    "S2: a cold start after pretraining minus a warm start without pretraining, 10% and 100% of labels.",
+    "S3: room: the rule-aware reference minus MIL without pretraining, and the share of it that pretraining closes.",
+    "S4: probes: pretrained minus random encoders, and against the scalars-only probe.",
+    "S5: detection by pooling, MIL minus XGBoost, update caps, and the share of warm-started runs whose selected model is their starting point.",
+    "S6 (after the run): at strength 0 the data are the real development claims, so the runs that stopped before 4,000 updates must reproduce v13's 0% runs exactly."
+  ],
+  "checks": "The run stops if a plant check fails: pairs stay within one flagged provider; only the amounts of swapped outpatient claims change; every provider keeps exactly the same amounts and amount summaries; recipients match the rule after the swap and donors fall below the threshold; swaps nest across strengths."
+}

@@ -1,0 +1,107 @@
+[
+  {
+    "check": "strength_0_claim_inputs_identical",
+    "value": 0.0,
+    "passed": true
+  },
+  {
+    "check": "strength_0_summaries_identical",
+    "value": 0.0,
+    "passed": true
+  },
+  {
+    "check": "p000_four_scalars_identical",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "p000_planted_only_in_flagged_outpatient_claims",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "p000_only_planted_claims_change",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "p000_planted_share_near_nominal",
+    "value": 0.0,
+    "passed": true
+  },
+  {
+    "check": "p001_four_scalars_identical",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "p001_planted_only_in_flagged_outpatient_claims",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "p001_only_planted_claims_change",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "p001_planted_share_near_nominal",
+    "value": 0.010033533826582211,
+    "passed": true
+  },
+  {
+    "check": "p001_contains_every_weaker_plant",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "p005_four_scalars_identical",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "p005_planted_only_in_flagged_outpatient_claims",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "p005_only_planted_claims_change",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "p005_planted_share_near_nominal",
+    "value": 0.04936924469047746,
+    "passed": true
+  },
+  {
+    "check": "p005_contains_every_weaker_plant",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "p020_four_scalars_identical",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "p020_planted_only_in_flagged_outpatient_claims",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "p020_only_planted_claims_change",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "p020_planted_share_near_nominal",
+    "value": 0.19913370947995954,
+    "passed": true
+  },
+  {
+    "check": "p020_contains_every_weaker_plant",
+    "value": true,
+    "passed": true
+  }
+]

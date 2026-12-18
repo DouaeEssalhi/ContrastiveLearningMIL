@@ -1,0 +1,197 @@
+[
+  {
+    "check": "pairs_within_one_provider",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "each_claim_in_at_most_one_pair",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "pairs_only_in_flagged_providers",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s000_other_claim_inputs_identical",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s000_only_swapped_claims_change",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "s000_changes_only_in_flagged_outpatient_claims",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "s000_each_provider_keeps_its_amounts",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s000_amount_summaries_unchanged",
+    "value": 0.0,
+    "passed": true
+  },
+  {
+    "check": "s000_provider_aggregates_identical",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s000_recipients_match_rule_and_donors_fall_below",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s000_swapped_share_of_pairs_near_s",
+    "value": 0.0,
+    "passed": true
+  },
+  {
+    "check": "s000_nothing_changes",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "s025_other_claim_inputs_identical",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s025_only_swapped_claims_change",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "s025_changes_only_in_flagged_outpatient_claims",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "s025_each_provider_keeps_its_amounts",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s025_amount_summaries_unchanged",
+    "value": 3.848400632146425e-15,
+    "passed": true
+  },
+  {
+    "check": "s025_provider_aggregates_identical",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s025_recipients_match_rule_and_donors_fall_below",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s025_swapped_share_of_pairs_near_s",
+    "value": 0.253278506334741,
+    "passed": true
+  },
+  {
+    "check": "s025_contains_every_smaller_strength",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s050_other_claim_inputs_identical",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s050_only_swapped_claims_change",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "s050_changes_only_in_flagged_outpatient_claims",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "s050_each_provider_keeps_its_amounts",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s050_amount_summaries_unchanged",
+    "value": 3.2735953532207327e-15,
+    "passed": true
+  },
+  {
+    "check": "s050_provider_aggregates_identical",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s050_recipients_match_rule_and_donors_fall_below",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s050_swapped_share_of_pairs_near_s",
+    "value": 0.49699933318515227,
+    "passed": true
+  },
+  {
+    "check": "s050_contains_every_smaller_strength",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s100_other_claim_inputs_identical",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s100_only_swapped_claims_change",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "s100_changes_only_in_flagged_outpatient_claims",
+    "value": 0,
+    "passed": true
+  },
+  {
+    "check": "s100_each_provider_keeps_its_amounts",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s100_amount_summaries_unchanged",
+    "value": 2.0232500950773907e-15,
+    "passed": true
+  },
+  {
+    "check": "s100_provider_aggregates_identical",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s100_recipients_match_rule_and_donors_fall_below",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "s100_swapped_share_of_pairs_near_s",
+    "value": 1.0,
+    "passed": true
+  },
+  {
+    "check": "s100_contains_every_smaller_strength",
+    "value": true,
+    "passed": true
+  }
+]

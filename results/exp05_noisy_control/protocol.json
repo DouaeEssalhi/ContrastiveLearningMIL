@@ -1,0 +1,155 @@
+{
+  "config": {
+    "version": "pc_v14",
+    "outer_seed": 20261017,
+    "outer_folds": 3,
+    "merge_validation": true,
+    "selection_fraction": 0.3,
+    "budgets": [
+      0.1,
+      1.0
+    ],
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "poolings": [
+      "sum_count",
+      "max_count",
+      "attention_count"
+    ],
+    "extra_columns": [
+      "claim_count",
+      "unique_patients",
+      "claims_per_patient",
+      "reimbursement_sum"
+    ],
+    "trivial_baselines": [
+      "reimbursement_sum",
+      "claim_count",
+      "unique_patients"
+    ],
+    "arms": {
+      "scratch": {
+        "objective": null,
+        "enriched": false,
+        "matched": false
+      },
+      "claim_contrast": {
+        "objective": "claim_contrast",
+        "enriched": false,
+        "matched": false
+      },
+      "bag_contrast": {
+        "objective": "bag_contrast",
+        "enriched": false,
+        "matched": false
+      },
+      "bag_sum_contrast": {
+        "objective": "bag_sum_contrast",
+        "enriched": false,
+        "matched": false
+      }
+    },
+    "protocols": {
+      "cold": {
+        "start": "cold",
+        "lr": 0.001,
+        "lr_head": 0.01
+      },
+      "warm": {
+        "start": "warm",
+        "lr": 0.001,
+        "lr_head": 0.001
+      }
+    },
+    "train": {
+      "hidden": [
+        64,
+        32
+      ],
+      "dropout": 0.1,
+      "weight_decay": 0.0001,
+      "batch": 16,
+      "clip": 5.0,
+      "max_steps": 8000,
+      "every": 50,
+      "floor": 500,
+      "patience": 20,
+      "train_encoder": true
+    },
+    "pretrain": {
+      "hidden": [
+        64,
+        32
+      ],
+      "projection_dim": 32,
+      "epochs": 20,
+      "batch": 64,
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "clip": 5.0,
+      "temperature": 0.2,
+      "corruption": 0.2,
+      "subbag": 32,
+      "small_bag": 4
+    },
+    "xgb": {
+      "rounds": 500,
+      "patience": 30,
+      "depth": [
+        2,
+        4
+      ],
+      "eta": [
+        0.03,
+        0.1
+      ],
+      "child": [
+        1,
+        5
+      ],
+      "seeds": [
+        8101,
+        8102,
+        8103
+      ]
+    },
+    "probe_C": [
+      0.01,
+      0.1,
+      1.0
+    ],
+    "probe_kinds": [
+      "log_sum",
+      "mean",
+      "max"
+    ],
+    "contamination": [
+      0.0,
+      0.1,
+      0.3333333333333333,
+      1.0
+    ],
+    "plant": {
+      "seed": 20261122,
+      "contamination_seed": 20261123,
+      "rate": 0.05,
+      "claim_type": "outpatient",
+      "duration_days": 20,
+      "diagnosis_count": 9,
+      "pattern_rule": "outpatient claim, duration >= 20 days, >= 9 diagnosis codes"
+    },
+    "equivalence_margin": 0.02,
+    "bootstrap_replicates": 1000,
+    "bootstrap_seed": 777
+  },
+  "code_sha": "pc_v14_001",
+  "data_files": {
+    "Train-": "09315a0e0c262ddfb91df15df76b196a80de2ff1001fad46b362b562df2e7e43",
+    "Train_Inpatientdata": "395bc2d01a102bf44a26ba4b36c63e7086943eaf2d5d1489c776bf47d1613ac0",
+    "Train_Outpatientdata": "f532ed7e25f50d6abf3ba89ceeb2a23e2a352792f90d086b13999a561fd23889"
+  },
+  "baseline_metadata_sha": "a1a96b75f7f1cea0464a4cff98b6a4198e79e2633befa99960d114ccb4abed21"
+}

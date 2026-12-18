@@ -1,0 +1,153 @@
+[
+  {
+    "check": "gradient_downstream_sum_count",
+    "value": 1.8218273112324823e-08,
+    "passed": true
+  },
+  {
+    "check": "gradient_downstream_max_count",
+    "value": 2.725583669871412e-08,
+    "passed": true
+  },
+  {
+    "check": "gradient_downstream_attention_count",
+    "value": 4.013585908069217e-09,
+    "passed": true
+  },
+  {
+    "check": "gradient_downstream_identity",
+    "value": 3.236655743421579e-08,
+    "passed": true
+  },
+  {
+    "check": "gradient_pretraining_single",
+    "value": 4.021623797867413e-10,
+    "passed": true
+  },
+  {
+    "check": "gradient_pretraining_mean",
+    "value": 4.3415838979488086e-10,
+    "passed": true
+  },
+  {
+    "check": "gradient_pretraining_log_sum",
+    "value": 4.048447931059851e-10,
+    "passed": true
+  },
+  {
+    "check": "gradient_pretraining_sum_mean",
+    "value": 4.220000390797729e-10,
+    "passed": true
+  },
+  {
+    "check": "fast_ap_equals_sklearn",
+    "value": 5.551115123125783e-17,
+    "passed": true
+  },
+  {
+    "check": "strict_enrichment_pool_rows_unchanged",
+    "value": 0.0,
+    "passed": true
+  },
+  {
+    "check": "matched_batches_single_decile",
+    "value": 1,
+    "passed": true
+  },
+  {
+    "check": "typed_corruption_keeps_type",
+    "value": 0.0,
+    "passed": true
+  },
+  {
+    "check": "overfit_8_providers_sum_count",
+    "value": [
+      0.8134682774543762,
+      0.001080638952096209,
+      1.0
+    ],
+    "passed": true
+  },
+  {
+    "check": "overfit_8_providers_max_count",
+    "value": [
+      0.6703866720199585,
+      0.00013450602811470742,
+      1.0
+    ],
+    "passed": true
+  },
+  {
+    "check": "overfit_8_providers_attention_count",
+    "value": [
+      0.6637455224990845,
+      8.52439917033959e-05,
+      1.0
+    ],
+    "passed": true
+  },
+  {
+    "check": "deterministic_training",
+    "value": true,
+    "passed": true
+  },
+  {
+    "check": "warm_start_equals_scalar_logistic",
+    "value": 4.976294736280806e-07,
+    "passed": true
+  },
+  {
+    "check": "pretraining_loss_falls_claim_contrast",
+    "value": [
+      4.412256709508103,
+      3.5103395144666756,
+      4.844187086458591
+    ],
+    "passed": true
+  },
+  {
+    "check": "pretraining_loss_falls_bag_contrast",
+    "value": [
+      4.463596485425732,
+      3.662379620936337,
+      4.844187086458591
+    ],
+    "passed": true
+  },
+  {
+    "check": "pretraining_loss_falls_bag_sum_contrast",
+    "value": [
+      3.6285071017236197,
+      2.9204899920092333,
+      4.844187086458591
+    ],
+    "passed": true
+  },
+  {
+    "check": "pretraining_loss_falls_tailored_no_enrich",
+    "value": [
+      4.036980397872243,
+      3.6191370846922966,
+      4.844187086458591
+    ],
+    "passed": true
+  },
+  {
+    "check": "pretraining_loss_falls_tailored_full",
+    "value": [
+      3.8084401814244906,
+      3.0619833543490595,
+      4.844187086458591
+    ],
+    "passed": true
+  },
+  {
+    "check": "pretraining_loss_falls_tailored_no_matched",
+    "value": [
+      3.5056648241630497,
+      2.4665787585052397,
+      4.844187086458591
+    ],
+    "passed": true
+  }
+]

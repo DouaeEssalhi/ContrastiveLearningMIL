@@ -1,0 +1,10 @@
+{
+  "split": "test",
+  "arm": "claim_contrast",
+  "kind": "log_sum",
+  "budget": 0.5,
+  "seed": 43,
+  "C": 0.01,
+  "selection_ap": 0.5777212733927993,
+  "average_precision": null
+}

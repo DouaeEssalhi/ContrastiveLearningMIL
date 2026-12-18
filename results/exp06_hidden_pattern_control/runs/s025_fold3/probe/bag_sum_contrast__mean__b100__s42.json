@@ -1,0 +1,10 @@
+{
+  "split": "s025_fold3",
+  "arm": "bag_sum_contrast",
+  "kind": "mean",
+  "budget": 1.0,
+  "seed": 42,
+  "C": 0.1,
+  "selection_ap": 0.6561216006101301,
+  "average_precision": 0.7107207539010663
+}

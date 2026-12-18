@@ -1,0 +1,16 @@
+# raw Kaggle data (download it, see data/raw/README.md)
+archive.zip
+*.csv.zip
+provider_fraud_*_results.zip
+data/raw/*.csv
+# run outputs
+run/
+cv_v10/
+test_v12/
+pc_v13/
+pc_v14/
+pc_v15/
+billing_aware/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store

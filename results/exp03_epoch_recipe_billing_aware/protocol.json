@@ -1,0 +1,80 @@
+{
+  "config": {
+    "version": "billing_aware_v6",
+    "outer_seed": 20261017,
+    "outer_folds": 3,
+    "merge_validation": true,
+    "budgets": [
+      0.1,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "poolings": [
+      "max_count",
+      "sum_count",
+      "attention_count"
+    ],
+    "conditions": [
+      "scratch",
+      "claim_contrast",
+      "bag_contrast"
+    ],
+    "selection_fraction": 0.3,
+    "min_epoch": 5,
+    "max_epochs": 40,
+    "patience": 8,
+    "weight_decay": 0.0001,
+    "provider_batch": 16,
+    "gradient_clip": 5.0,
+    "full_bags": true,
+    "fixed_hyperparameters": {
+      "learning_rate": 0.001,
+      "dropout": 0.1,
+      "hidden": [
+        64,
+        32
+      ]
+    },
+    "pretrain_epochs": 20,
+    "pretrain_batch": 64,
+    "pretrain_lr": 0.001,
+    "subbag_size": 32,
+    "temperature": 0.2,
+    "corruption": 0.2,
+    "projection_dim": 32,
+    "extra_columns": [
+      "claim_count",
+      "unique_patients",
+      "claims_per_patient",
+      "reimbursement_sum"
+    ],
+    "trivial_baselines": [
+      "reimbursement_sum",
+      "claim_count",
+      "unique_patients"
+    ],
+    "bootstrap_replicates": 2000,
+    "stratum_fractions": [
+      0.5,
+      0.33,
+      0.25
+    ]
+  },
+  "code_sha": "billing_aware_v6_001",
+  "dataset_file_sha": {
+    "Train-": "09315a0e0c262ddfb91df15df76b196a80de2ff1001fad46b362b562df2e7e43",
+    "Train_Inpatientdata": "395bc2d01a102bf44a26ba4b36c63e7086943eaf2d5d1489c776bf47d1613ac0",
+    "Train_Outpatientdata": "f532ed7e25f50d6abf3ba89ceeb2a23e2a352792f90d086b13999a561fd23889"
+  },
+  "baseline_metadata_sha": "a1a96b75f7f1cea0464a4cff98b6a4198e79e2633befa99960d114ccb4abed21",
+  "torch": "2.11.0+cu130",
+  "numpy": "2.1.3",
+  "pandas": "2.3.3",
+  "sklearn": "1.6.1"
+}

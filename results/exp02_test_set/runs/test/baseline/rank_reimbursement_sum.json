@@ -1,0 +1,6 @@
+{
+  "split": "test",
+  "model": "rank_reimbursement_sum",
+  "budget": null,
+  "average_precision": null
+}

@@ -1,0 +1,99 @@
+{
+  "split": "test",
+  "model": "mil_max",
+  "budget": 0.25,
+  "selection_ap": 0.6586138820247562,
+  "average_precision": null,
+  "chosen": {
+    "start": "cold",
+    "lr": 0.003,
+    "dropout": 0.1,
+    "selection_ap": 0.6586138820247562,
+    "evaluation_ap": null,
+    "steps": 4000,
+    "best_step": 3050,
+    "capped": true
+  },
+  "candidates": [
+    {
+      "start": "cold",
+      "lr": 0.001,
+      "dropout": 0.1,
+      "selection_ap": 0.6285904400463118,
+      "evaluation_ap": null,
+      "steps": 2650,
+      "best_step": 1650,
+      "capped": false
+    },
+    {
+      "start": "cold",
+      "lr": 0.001,
+      "dropout": 0.3,
+      "selection_ap": 0.6530062691663027,
+      "evaluation_ap": null,
+      "steps": 2300,
+      "best_step": 1300,
+      "capped": false
+    },
+    {
+      "start": "cold",
+      "lr": 0.003,
+      "dropout": 0.1,
+      "selection_ap": 0.6586138820247562,
+      "evaluation_ap": null,
+      "steps": 4000,
+      "best_step": 3050,
+      "capped": true
+    },
+    {
+      "start": "cold",
+      "lr": 0.003,
+      "dropout": 0.3,
+      "selection_ap": 0.637005361085977,
+      "evaluation_ap": null,
+      "steps": 4000,
+      "best_step": 3600,
+      "capped": true
+    },
+    {
+      "start": "warm",
+      "lr": 0.001,
+      "dropout": 0.1,
+      "selection_ap": 0.6463201589974702,
+      "evaluation_ap": null,
+      "steps": 1800,
+      "best_step": 800,
+      "capped": false
+    },
+    {
+      "start": "warm",
+      "lr": 0.001,
+      "dropout": 0.3,
+      "selection_ap": 0.6334040038743758,
+      "evaluation_ap": null,
+      "steps": 1900,
+      "best_step": 900,
+      "capped": false
+    },
+    {
+      "start": "warm",
+      "lr": 0.003,
+      "dropout": 0.1,
+      "selection_ap": 0.6555460011826165,
+      "evaluation_ap": null,
+      "steps": 1800,
+      "best_step": 800,
+      "capped": false
+    },
+    {
+      "start": "warm",
+      "lr": 0.003,
+      "dropout": 0.3,
+      "selection_ap": 0.6235848966955874,
+      "evaluation_ap": null,
+      "steps": 1450,
+      "best_step": 0,
+      "capped": false
+    }
+  ]
+}

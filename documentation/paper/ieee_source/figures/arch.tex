@@ -1,0 +1,24 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{tikz}\usepackage{mathptmx}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\definecolor{figblue}{HTML}{2F6B9A}
+\begin{document}
+\begin{tikzpicture}[font=\fontsize{6.5}{7.6}\selectfont, node distance=0.28cm,
+  box/.style={draw=black!35, rounded corners=2pt, line width=0.5pt, align=center, text width=1.72cm, inner sep=2.5pt, minimum height=1.25cm},
+  hl/.style={draw=figblue, line width=0.8pt, fill=figblue!8},
+  arr/.style={-{Stealth[length=3.5pt,width=3pt]}, line width=0.5pt, draw=black!55}]
+\node[box] (bag) {\textbf{Provider}\\ bag of $n$ claims\\ 9 inputs per claim};
+\node[box, right=of bag] (enc) {\textbf{Claim encoder}\\ $9{\to}64{\to}32$\\ ReLU\\ shared weights};
+\node[box, hl, right=of enc] (pool) {\textbf{Pooling}\\ max, $\log(1{+}\Sigma)$\\ or gated attention};
+\node[box, right=of pool] (cls) {\textbf{Classifier}\\ dropout + linear\\ $\to$ fraud score};
+\draw[arr] (bag) -- node[above, font=\fontsize{5.5}{6}\selectfont] {$x_i$} (enc);
+\draw[arr] (enc) -- node[above, font=\fontsize{5.5}{6}\selectfont] {$h_i$} (pool);
+\draw[arr] (pool) -- node[above, font=\fontsize{5.5}{6}\selectfont] {32} (cls);
+\node[box, minimum height=0.5cm, text width=3.45cm, below=0.42cm of cls.south east, anchor=north east] (sc)
+  {4 provider totals: claims, patients,\\ claims per patient, total billed};
+\draw[arr] (sc.north -| cls.south) -- node[right, font=\fontsize{5.5}{6}\selectfont] {4} (cls.south);
+\node[box, minimum height=0.5cm, text width=3.45cm, dashed, below=0.42cm of bag.south west, anchor=north west] (pre)
+  {optional contrastive pretraining:\\ two views, projection head, NT-Xent};
+\draw[arr, dashed] (pre.north -| enc.south) -- (enc.south);
+\end{tikzpicture}
+\end{document}

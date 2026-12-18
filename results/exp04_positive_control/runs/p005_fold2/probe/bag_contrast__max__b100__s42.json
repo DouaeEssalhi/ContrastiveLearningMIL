@@ -1,0 +1,10 @@
+{
+  "split": "p005_fold2",
+  "arm": "bag_contrast",
+  "kind": "max",
+  "budget": 1.0,
+  "seed": 42,
+  "C": 1.0,
+  "selection_ap": 0.7115409205494913,
+  "average_precision": 0.7046368300709176
+}

@@ -1,0 +1,16 @@
+{
+  "objective": "bag_sum_contrast",
+  "matched": false,
+  "seed": 44,
+  "in_dim": 9,
+  "pool_providers": 3065,
+  "steps": 960,
+  "first_epoch_loss": 3.3984887339851135,
+  "last_epoch_loss": 2.124405138822492,
+  "chance_loss": 4.844187086458591,
+  "max_weight_change": 0.32290247082710266,
+  "small_bag_views": 2880,
+  "seconds": 10.93891167640686,
+  "split": "q010_fold2",
+  "arm": "bag_sum_contrast"
+}

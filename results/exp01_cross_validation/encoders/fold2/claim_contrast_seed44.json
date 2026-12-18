@@ -1,0 +1,16 @@
+{
+  "objective": "claim_contrast",
+  "matched": false,
+  "seed": 44,
+  "in_dim": 9,
+  "pool_providers": 3065,
+  "steps": 960,
+  "first_epoch_loss": 4.006537230703554,
+  "last_epoch_loss": 2.9147063909478645,
+  "chance_loss": 4.844187086458591,
+  "max_weight_change": 0.36069411039352417,
+  "small_bag_views": 0,
+  "seconds": 5.251764297485352,
+  "split": "fold2",
+  "arm": "claim_contrast"
+}

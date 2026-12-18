@@ -1,0 +1,85 @@
+% Figure 2: the six contrastive pretraining methods. Needs TikZ and the colours defined in main.tex.
+\providecommand{\viewgrid}[3]{% top-left x, top-left y, 24 cell codes: A = first view, B = second view, U = not used
+  \foreach \c [count=\i from 0] in {#3} {
+    \pgfmathtruncatemacro{\gr}{\i/6}
+    \pgfmathtruncatemacro{\gc}{\i-6*\gr}
+    \fill[fill=cell\c, rounded corners=0.5pt] ({#1+\gc*0.34},{#2-\gr*0.34}) rectangle ++(0.27,-0.27);
+  }}
+\providecommand{\splitsq}[2]{% a cell used by both views
+  \fill[viewA] (#1,#2) -- ++(0.27,0) -- ++(0,-0.27) -- cycle;
+  \fill[viewB] (#1,#2) -- ++(0,-0.27) -- ++(0.27,0) -- cycle;}
+\begin{tikzpicture}[font=\scriptsize, x=1cm, y=1cm,
+  panel/.style={draw=black!28, rounded corners=2.5pt, line width=0.6pt, fill=white},
+  ttl/.style={anchor=north west, font=\footnotesize\bfseries, inner sep=0pt},
+  txt/.style={anchor=north west, align=left, inner sep=0pt, text=black!62, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  arr/.style={-{Stealth[length=4.5pt,width=3.6pt]}, line width=0.6pt, draw=black!45}]
+% step 1: the group
+\fill[black!4, rounded corners=3pt] (0,0) rectangle (15,-10.05);
+\draw[black!14, rounded corners=3pt, line width=0.6pt] (0,0) rectangle (15,-10.05);
+\node[anchor=west, font=\footnotesize\bfseries, inner sep=0pt] at (0.3,-0.42) {1\,$\cdot$\,Build two views of each provider};
+\splitsq{6.75}{-0.29}            \node[anchor=west, inner sep=0pt, text=black!62] at (7.1,-0.42) {both views};
+\fill[viewA] (8.85,-0.29) rectangle ++(0.27,-0.27);  \node[anchor=west, inner sep=0pt, text=black!62] at (9.2,-0.42) {first view};
+\fill[viewB] (10.75,-0.29) rectangle ++(0.27,-0.27); \node[anchor=west, inner sep=0pt, text=black!62] at (11.1,-0.42) {second view};
+\fill[cellU] (12.95,-0.29) rectangle ++(0.27,-0.27); \node[anchor=west, inner sep=0pt, text=black!62] at (13.3,-0.42) {not used};
+% the three methods in the top row
+\foreach \x/\t in {0.3/Claim-level, 5.2/Bag-level, 10.1/Size-preserving bag} {
+  \draw[panel] (\x,-0.8) rectangle ++(4.6,-4.9);
+  \node[ttl] at (\x+0.25,-1.02) {\t};
+  \draw[black!18, line width=0.5pt] (\x+0.25,-4.95) -- (\x+4.35,-4.95);
+}
+% claim-level: one claim, two corrupted copies
+\viewgrid{0.55}{-1.6}{U,U,U,U,U,U, U,U,U,U,U,U, U,U,U,U,U,U, U,U,U,U,U,U}
+\splitsq{0.55+2*0.34}{-1.6-1*0.34}
+\draw[arr] (2.62,-2.25) -- (3.05,-2.25);
+\foreach \k in {0,...,8} {
+  \pgfmathtruncatemacro{\hol}{(\k==2 || \k==6) ? 1 : 0}
+  \ifnum\hol=1 \draw[viewA, line width=0.5pt, fill=white] (3.15+\k*0.185,-1.83) rectangle ++(0.15,-0.26);
+  \else \fill[viewA] (3.15+\k*0.185,-1.83) rectangle ++(0.15,-0.26); \fi
+  \pgfmathtruncatemacro{\hol}{(\k==4 || \k==7) ? 1 : 0}
+  \ifnum\hol=1 \draw[viewB, line width=0.5pt, fill=white] (3.15+\k*0.185,-2.41) rectangle ++(0.15,-0.26);
+  \else \fill[viewB] (3.15+\k*0.185,-2.41) rectangle ++(0.15,-0.26); \fi
+}
+\node[txt, text width=4.1cm] at (0.55,-3.12) {One random claim, two copies; each feature zeroed with probability 0.2\\[1pt]
+  {\color{black!85}No pooling}};
+\node[anchor=west, font=\scriptsize\bfseries, inner sep=0pt] at (0.55,-5.32) {Provider size: lost};
+% bag-level: two random sub-bags
+\viewgrid{5.45}{-1.6}{A,U,B,U,A,B, U,A,U,A,B,U, B,U,A,B,U,B, A,B,U,A,A,B}
+\node[txt, text width=4.1cm] at (5.45,-3.12) {Two random sub-bags of 32 claims, disjoint when the provider has 64 or more\\[1pt]
+  {\color{black!85}Pooled by the mean}};
+\node[anchor=west, font=\scriptsize\bfseries, inner sep=0pt] at (5.45,-5.32) {Provider size: lost};
+% size-preserving bag: two halves of all claims
+\viewgrid{10.35}{-1.6}{A,B,A,A,B,B, B,A,A,B,A,B, B,A,B,A,B,A, A,B,A,B,B,A}
+\node[txt, text width=4.1cm] at (10.35,-3.12) {All claims, split into two random halves\\[1pt]
+  {\color{black!85}Pooled by $\log(1+\mathrm{sum})$}};
+\node[anchor=west, font=\scriptsize\bfseries, inner sep=0pt] at (10.35,-5.32) {Provider size: kept};
+% tailored
+\draw[panel] (0.3,-5.95) rectangle (14.7,-9.8);
+\node[ttl] at (0.55,-6.17) {Tailored};
+\viewgrid{0.55}{-6.75}{A,B,A,A,B,B, B,A,A,B,A,B, B,A,B,A,B,A, A,B,A,B,B,A}
+\node[txt, text width=6.5cm] at (2.95,-6.72) {Halves as in the size-preserving bag. A bag of fewer than 4 claims gives two
+  corrupted copies: each value replaced, with probability 0.2, by the same field of a random claim of the same type\\[1pt]
+  {\color{black!85}Pooled by $\log(1+\mathrm{sum})$ and the mean}};
+\draw[black!18, line width=0.5pt] (0.55,-9.0) -- (9.55,-9.0);
+\node[anchor=west, font=\scriptsize\bfseries, inner sep=0pt] at (0.55,-9.38) {Provider size: kept};
+\node[anchor=north west, inner sep=0pt, text=black!62, font=\scriptsize\bfseries] at (10.0,-6.17) {Three variants};
+\foreach \y/\t in {-6.62/9 inputs\,$\cdot$\,matched batches, -7.27/16 inputs\,$\cdot$\,matched batches,
+                   -7.92/16 inputs\,$\cdot$\,random batches} {
+  \draw[black!28, rounded corners=2pt, line width=0.5pt, fill=white] (10.0,\y) rectangle ++(4.45,-0.5);
+  \node[anchor=west, inner sep=0pt] at (10.18,\y-0.25) {\t};
+}
+\node[txt, text width=4.4cm] at (10.0,-8.72) {Matched: the 64 providers in a batch share one billing decile};
+% steps 2-4
+\draw[arr] (2.3,-10.05) -- (2.3,-10.72);
+\foreach \x/\t in {0/2\,$\cdot$\,Encode and pool, 5.2/3\,$\cdot$\,Project and contrast, 10.4/4\,$\cdot$\,Transfer} {
+  \draw[panel] (\x,-10.75) rectangle ++(4.6,-2.85);
+  \node[ttl] at (\x+0.25,-10.97) {\t};
+}
+\node[txt, text width=4.1cm] at (0.25,-11.5) {The claim encoder of Figure~\ref{fig:1} ($9$ or $16 \to 64 \to 32$, ReLU)
+  encodes every claim; each view is pooled as in step 1};
+\node[txt, text width=4.1cm] at (5.45,-11.5) {Projection head (two layers), then NT-Xent: a provider's two views pulled
+  together, views of other providers pushed away; $\tau = 0.2$, 20 epochs, no labels};
+\node[txt, text width=4.1cm] at (10.65,-11.5) {Drop the projection head and copy the encoder into the MIL models of
+  Figure~\ref{fig:1} (cold or warm start), or freeze it for a linear probe};
+\draw[arr] (4.6,-12.15) -- (5.2,-12.15);
+\draw[arr] (9.8,-12.15) -- (10.4,-12.15);
+\end{tikzpicture}

@@ -1,0 +1,99 @@
+{
+  "split": "test",
+  "model": "mil_sum",
+  "budget": 0.5,
+  "selection_ap": 0.6333009740149065,
+  "average_precision": null,
+  "chosen": {
+    "start": "cold",
+    "lr": 0.001,
+    "dropout": 0.1,
+    "selection_ap": 0.6333009740149065,
+    "evaluation_ap": null,
+    "steps": 4000,
+    "best_step": 3950,
+    "capped": true
+  },
+  "candidates": [
+    {
+      "start": "cold",
+      "lr": 0.001,
+      "dropout": 0.1,
+      "selection_ap": 0.6333009740149065,
+      "evaluation_ap": null,
+      "steps": 4000,
+      "best_step": 3950,
+      "capped": true
+    },
+    {
+      "start": "cold",
+      "lr": 0.001,
+      "dropout": 0.3,
+      "selection_ap": 0.6152235211708076,
+      "evaluation_ap": null,
+      "steps": 4000,
+      "best_step": 3950,
+      "capped": true
+    },
+    {
+      "start": "cold",
+      "lr": 0.003,
+      "dropout": 0.1,
+      "selection_ap": 0.6240195646097308,
+      "evaluation_ap": null,
+      "steps": 4000,
+      "best_step": 3950,
+      "capped": true
+    },
+    {
+      "start": "cold",
+      "lr": 0.003,
+      "dropout": 0.3,
+      "selection_ap": 0.555803419470261,
+      "evaluation_ap": null,
+      "steps": 2100,
+      "best_step": 1100,
+      "capped": false
+    },
+    {
+      "start": "warm",
+      "lr": 0.001,
+      "dropout": 0.1,
+      "selection_ap": 0.5876396583520581,
+      "evaluation_ap": null,
+      "steps": 1450,
+      "best_step": 0,
+      "capped": false
+    },
+    {
+      "start": "warm",
+      "lr": 0.001,
+      "dropout": 0.3,
+      "selection_ap": 0.5876396583520581,
+      "evaluation_ap": null,
+      "steps": 1450,
+      "best_step": 0,
+      "capped": false
+    },
+    {
+      "start": "warm",
+      "lr": 0.003,
+      "dropout": 0.1,
+      "selection_ap": 0.5876396583520581,
+      "evaluation_ap": null,
+      "steps": 1450,
+      "best_step": 0,
+      "capped": false
+    },
+    {
+      "start": "warm",
+      "lr": 0.003,
+      "dropout": 0.3,
+      "selection_ap": 0.5876396583520581,
+      "evaluation_ap": null,
+      "steps": 1450,
+      "best_step": 0,
+      "capped": false
+    }
+  ]
+}

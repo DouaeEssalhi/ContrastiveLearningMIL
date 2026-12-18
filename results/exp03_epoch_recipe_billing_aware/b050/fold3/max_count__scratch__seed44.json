@@ -1,0 +1,11 @@
+{
+  "pooling": "max_count",
+  "condition": "scratch",
+  "fold": 3,
+  "budget": 0.5,
+  "seed": 44,
+  "selection_ap": 0.6496112248571723,
+  "best_epoch": 27,
+  "epochs_run": 35,
+  "seconds": 58.035969734191895
+}

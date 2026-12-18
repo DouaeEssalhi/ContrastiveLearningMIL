@@ -1,0 +1,6 @@
+{
+  "split": "q033_fold3",
+  "model": "rank_reimbursement_sum",
+  "budget": null,
+  "average_precision": 0.7265997064619705
+}

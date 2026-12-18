@@ -1,0 +1,16 @@
+{
+  "objective": "tailored",
+  "matched": false,
+  "seed": 42,
+  "in_dim": 16,
+  "pool_providers": 4598,
+  "steps": 1440,
+  "first_epoch_loss": 2.870055663834391,
+  "last_epoch_loss": 1.6641643441014453,
+  "chance_loss": 4.844187086458591,
+  "max_weight_change": 0.24996724724769592,
+  "small_bag_views": 10160,
+  "seconds": 35.15384793281555,
+  "split": "test",
+  "arm": "tailored_no_matched"
+}

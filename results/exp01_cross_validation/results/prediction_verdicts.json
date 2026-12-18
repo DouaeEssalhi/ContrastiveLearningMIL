@@ -1,0 +1,117 @@
+{
+  "P1": {
+    "supported": false,
+    "not_equivalent": [
+      {
+        "arm": "tailored_full",
+        "protocol": "cold",
+        "budget": 0.1,
+        "delta": -0.0168,
+        "ci90_low": -0.0249,
+        "ci90_high": -0.0087
+      }
+    ]
+  },
+  "P2": {
+    "supported": true,
+    "detail": [
+      {
+        "budget": 0.1,
+        "delta": -0.0102,
+        "ci90_low": -0.0155,
+        "ci90_high": -0.0049
+      },
+      {
+        "budget": 0.25,
+        "delta": -0.0022,
+        "ci90_low": -0.0042,
+        "ci90_high": -0.0003
+      },
+      {
+        "budget": 0.5,
+        "delta": -0.0009,
+        "ci90_low": -0.0024,
+        "ci90_high": 0.0004
+      },
+      {
+        "budget": 1.0,
+        "delta": -0.0006,
+        "ci90_low": -0.0022,
+        "ci90_high": 0.001
+      }
+    ]
+  },
+  "P3": {
+    "supported": true,
+    "largest_gain": -0.025081487482830428
+  },
+  "P4": {
+    "supported": true,
+    "xgboost_vs_billing": {
+      "vs_billing_delta": 0.038,
+      "vs_billing_ci95_low": 0.0141,
+      "vs_billing_ci95_high": 0.0635
+    }
+  },
+  "P5": {
+    "supported": false,
+    "detail": [
+      {
+        "protocol": "cold",
+        "budget": 0.1,
+        "delta": -0.0182,
+        "ci95_low": -0.0322,
+        "ci95_high": -0.0034
+      },
+      {
+        "protocol": "cold",
+        "budget": 0.25,
+        "delta": -0.0111,
+        "ci95_low": -0.023,
+        "ci95_high": 0.0007
+      },
+      {
+        "protocol": "cold",
+        "budget": 0.5,
+        "delta": -0.0126,
+        "ci95_low": -0.0199,
+        "ci95_high": -0.0047
+      },
+      {
+        "protocol": "cold",
+        "budget": 1.0,
+        "delta": -0.017,
+        "ci95_low": -0.0252,
+        "ci95_high": -0.0087
+      },
+      {
+        "protocol": "warm",
+        "budget": 0.1,
+        "delta": -0.0266,
+        "ci95_low": -0.0346,
+        "ci95_high": -0.0176
+      },
+      {
+        "protocol": "warm",
+        "budget": 0.25,
+        "delta": -0.0084,
+        "ci95_low": -0.013,
+        "ci95_high": -0.004
+      },
+      {
+        "protocol": "warm",
+        "budget": 0.5,
+        "delta": -0.0045,
+        "ci95_low": -0.0072,
+        "ci95_high": -0.0016
+      },
+      {
+        "protocol": "warm",
+        "budget": 1.0,
+        "delta": -0.0009,
+        "ci95_low": -0.0021,
+        "ci95_high": 0.0003
+      }
+    ]
+  }
+}

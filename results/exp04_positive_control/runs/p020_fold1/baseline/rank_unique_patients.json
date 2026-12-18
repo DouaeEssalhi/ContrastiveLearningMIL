@@ -1,0 +1,6 @@
+{
+  "split": "p020_fold1",
+  "model": "rank_unique_patients",
+  "budget": null,
+  "average_precision": 0.3569724928177377
+}

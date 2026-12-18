@@ -1,0 +1,8 @@
+{
+  "split": "q033_fold3",
+  "model": "probe_scalars_only",
+  "budget": 1.0,
+  "C": 0.1,
+  "selection_ap": 0.6524984832628126,
+  "average_precision": 0.729864199631196
+}
